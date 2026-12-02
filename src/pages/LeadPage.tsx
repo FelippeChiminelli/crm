@@ -7,6 +7,7 @@ import { useLeadPageData } from '../hooks/useLeadPageData'
 import { useMarkLeadNotificationsRead } from '../hooks/useNotifications'
 import { useToastContext } from '../contexts/ToastContext'
 import { useAuthContext } from '../contexts/AuthContext'
+import { useModuloFi } from '../hooks/useModuloFi'
 import { LeadPageHeader } from '../components/leads/page/LeadPageHeader'
 import { LeadBasicInfoSection } from '../components/leads/page/LeadBasicInfoSection'
 import { LeadPipelineSection } from '../components/leads/page/LeadPipelineSection'
@@ -17,6 +18,7 @@ import { LeadHistorySection } from '../components/leads/page/LeadHistorySection'
 import { LeadTasksSection } from '../components/leads/page/LeadTasksSection'
 import { LeadConversationsSection } from '../components/leads/page/LeadConversationsSection'
 import { LeadProcuraSection } from '../components/leads/page/LeadProcuraSection'
+import { LeadSimulacoesSection } from '../features/fi/components/LeadSimulacoesSection'
 import { updateLead, markLeadAsLost, reactivateLead, markLeadAsSold, unmarkSale } from '../services/leadService'
 import { getAllowedOrigins } from '../services/originOptionsService'
 import { createCustomValue, updateCustomValue } from '../services/leadCustomValueService'
@@ -28,6 +30,7 @@ export default function LeadPage() {
   const { leadId } = useParams<{ leadId: string }>()
   const { showError, showSuccess } = useToastContext()
   const { isAdmin, user, profile } = useAuthContext()
+  const moduloFi = useModuloFi()
   const hasFullLeadAccess = isAdmin || !!profile?.ver_todos_leads
   const data = useLeadPageData(leadId)
   useMarkLeadNotificationsRead(leadId)
@@ -277,6 +280,10 @@ export default function LeadPage() {
               {/* Coluna Direita - Interações/Histórico/Tarefas/Conversas */}
               <div className="lg:col-span-3 space-y-4 sm:space-y-6">
                 <LeadProcuraSection leadId={lead.id} empresaId={profile?.empresa_id} readOnly={isReadOnly} />
+
+                {moduloFi && (
+                  <LeadSimulacoesSection leadId={lead.id} readOnly={isReadOnly} />
+                )}
 
                 <LeadInteractionsSection
                   leadId={lead.id}

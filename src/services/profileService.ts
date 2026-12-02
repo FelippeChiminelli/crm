@@ -26,7 +26,8 @@ export async function getProfile(uuid: string): Promise<{ data: ProfileWithRole 
         empresas (
           nome,
           nicho,
-          ativo
+          ativo,
+          modulo_fi
         )
       `)
       .eq('uuid', uuid)
@@ -55,6 +56,7 @@ export async function getProfile(uuid: string): Promise<{ data: ProfileWithRole 
       empresa_nome: (profile.empresas as any)?.nome,
       empresa_nicho: (profile.empresas as any)?.nicho,
       empresa_ativa: (profile.empresas as any)?.ativo ?? true,
+      empresa_modulo_fi: (profile.empresas as any)?.modulo_fi === true,
     }
 
     console.log('✅ Perfil encontrado:', profileWithRole)

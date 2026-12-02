@@ -16,6 +16,7 @@ import {
   ChartBarIcon,
   MegaphoneIcon,
   Squares2X2Icon,
+  BanknotesIcon,
   CubeIcon
 } from '@heroicons/react/24/outline';
 import { useAuthContext } from '../../contexts/AuthContext';
@@ -41,6 +42,7 @@ interface NavigationItem {
   requiredNicho?: string;
   excludedNicho?: string;
   requiresAnalytics?: boolean;
+  requiresModuloFi?: boolean;
 }
 
 interface MainLayoutProps {
@@ -127,6 +129,14 @@ const navigation: NavigationItem[] = [
     requiredNicho: 'loja_veiculo'
   },
   { 
+    name: 'F&I', 
+    href: '/fi', 
+    icon: BanknotesIcon,
+    description: 'Simulações de financiamento nos bancos',
+    requiredNicho: 'loja_veiculo',
+    requiresModuloFi: true
+  },
+  { 
     name: 'Empresa', 
     href: '/admin', 
     icon: BuildingOfficeIcon,
@@ -138,7 +148,7 @@ const navigation: NavigationItem[] = [
 export function MainLayout({ children }: MainLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { profile, logout, userRole, loading, empresaNicho } = useAuthContext();
+  const { profile, logout, userRole, loading, empresaNicho, moduloFi } = useAuthContext();
   const { sidebarOpen, setSidebarOpen, toggleMobileSidebar } = useSidebar();
   const { getUserName } = useProfile();
   const { checkPermission, checkAdminOnly, isAdmin } = usePermissionCheck();
@@ -273,6 +283,10 @@ export function MainLayout({ children }: MainLayoutProps) {
     if (item.requiresAnalytics && !canViewAnalytics) {
       return false;
     }
+
+    if (item.requiresModuloFi && (loading || !moduloFi)) {
+      return false;
+    }
     
     return true;
   });
@@ -337,7 +351,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         <nav className="sidebar-scroll flex-1 px-3 pt-4 pb-6 overflow-y-auto overflow-x-hidden transition-all duration-300 ease-in-out">
           <div className="space-y-1">
             {filteredNavigation.map((item) => {
-              const isActive = location.pathname === item.href;
+              const isActive = location.pathname === item.href || location.pathname.startsWith(`${item.href}/`);
               return (
                 <button
                   key={item.name}

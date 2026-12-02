@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # tutoriais em vídeo (roteiros, gravações, sessão de login e cache de voz)
 tutorial/
+
+# instaladores do Aucta Agente copiados por `make crm` em aucta_agente/
+public/agente/

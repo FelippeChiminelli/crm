@@ -16,6 +16,8 @@ interface NewLeadModalProps {
   defaultPipelineId?: string
   defaultStageId?: string
   allowedOrigins?: string[]
+  initialName?: string
+  initialPhone?: string
 }
 
 export function NewLeadModal({
@@ -26,7 +28,9 @@ export function NewLeadModal({
   onLeadCreated,
   defaultPipelineId,
   defaultStageId,
-  allowedOrigins = []
+  allowedOrigins = [],
+  initialName,
+  initialPhone
 }: NewLeadModalProps) {
   
   // Estado para armazenar TODOS os pipelines (sem filtro de permissão)
@@ -85,6 +89,16 @@ export function NewLeadModal({
   }, [isOpen, pipelines])
 
   // Sincronizar pipeline/stage padrão quando o modal abrir ou quando os defaults mudarem
+  useEffect(() => {
+    if (!isOpen) return
+    const preenchido: { name?: string; phone?: string } = {}
+    if (initialName) preenchido.name = initialName
+    if (initialPhone) preenchido.phone = initialPhone
+    if (preenchido.name || preenchido.phone) updateLeadData(preenchido)
+    // Só na abertura: não reescreve o que o vendedor digitar depois.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen])
+
   useEffect(() => {
     if (!isOpen) return
     if (defaultPipelineId && defaultPipelineId !== leadData.pipeline_id) {

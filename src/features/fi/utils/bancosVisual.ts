@@ -1,0 +1,39 @@
+// Identidade de cada banco na tela, pelo código de compensação (fi_bancos.codigo).
+// Logos oficiais em /public/bancos; sem logo, a tela mostra a sigla na cor do banco.
+
+export interface CampoExtra {
+  chave: string
+  rotulo: string
+  placeholder?: string
+  somenteNumeros?: boolean
+}
+
+export interface BancoVisual {
+  cor: string
+  sigla: string
+  logo?: string
+  // Dados de acesso que o portal pede além de usuário e senha.
+  camposExtras?: CampoExtra[]
+}
+
+const BANCOS: Record<string, BancoVisual> = {
+  '655': { cor: '#2b3de0', sigla: 'BV', logo: '/bancos/655.svg' },
+  '341': { cor: '#ec7000', sigla: 'IT', logo: '/bancos/341.svg' },
+  '033': { cor: '#ec0000', sigla: 'SA', logo: '/bancos/033.svg' },
+  '623': { cor: '#3c3c3c', sigla: 'PAN', logo: '/bancos/623.svg' },
+  '342': { cor: '#1cc48b', sigla: 'CR', logo: '/bancos/342.png' },
+  '613': { cor: '#d71920', sigla: 'OM' },
+  '378': { cor: '#00539b', sigla: 'BBC' },
+  '707': { cor: '#0d1b3e', sigla: 'D' },
+  '393': {
+    cor: '#001e50',
+    sigla: 'VW',
+    camposExtras: [{ chave: 'codigo_vendedor', rotulo: 'Código do vendedor', placeholder: 'Só números', somenteNumeros: true }]
+  }
+}
+
+const PADRAO: BancoVisual = { cor: '#6b7280', sigla: '?' }
+
+export function visualDoBanco(codigo: string, nome?: string): BancoVisual {
+  return BANCOS[codigo] ?? { ...PADRAO, sigla: (nome ?? codigo).slice(0, 2).toUpperCase() }
+}

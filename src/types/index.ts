@@ -10,6 +10,7 @@ export interface Empresa {
   plano: 'basico' | 'premium' | 'enterprise'
   max_usuarios: number
   nicho?: string
+  modulo_fi?: boolean
   parceiro_id?: string
   created_at: string
   updated_at: string
@@ -214,6 +215,7 @@ export interface ProfileWithRole extends Profile {
   empresa_nome?: string // Nome da empresa
   empresa_nicho?: string // Nicho da empresa (ex: loja_veiculo)
   empresa_ativa?: boolean // Status ativo da empresa
+  empresa_modulo_fi?: boolean // Módulo F&I ligado na empresa
 }
 
 // Módulos do sistema para agrupamento de permissões

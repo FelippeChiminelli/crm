@@ -13,12 +13,14 @@ import {
   PaperClipIcon,
   MegaphoneIcon,
   MagnifyingGlassIcon,
+  BanknotesIcon,
 } from '@heroicons/react/24/outline'
 import type { Lead } from '../../types'
 import { useLeadDetailModal } from '../../hooks/useLeadDetailModal'
 import { useLeadMetaAds } from '../../hooks/useLeadMetaAds'
 import { useLeadProcuras } from '../../hooks/useLeadProcuras'
 import { useIsLojaVeiculo } from '../../hooks/useIsLojaVeiculo'
+import { useModuloFi } from '../../hooks/useModuloFi'
 import { NewTaskModal } from '../tasks/NewTaskModal'
 import EditTaskModal from '../tasks/EditTaskModal'
 import { SelectInstanceModal } from '../chat/SelectInstanceModal'
@@ -41,6 +43,7 @@ import { LeadMetaAdsCard } from './detail-modal/LeadMetaAdsCard'
 import { LeadSystemHistoryCard } from './detail-modal/LeadSystemHistoryCard'
 import { ReactivateLeadModal } from './detail-modal/ReactivateLeadModal'
 import { UnmarkSaleModal } from './detail-modal/UnmarkSaleModal'
+import { LeadSimulacoesSection } from '../../features/fi/components/LeadSimulacoesSection'
 
 interface LeadDetailModalProps {
   lead: Lead | null
@@ -61,6 +64,7 @@ export function LeadDetailModal(props: LeadDetailModalProps) {
   const empresaId = m.profile?.empresa_id
   // Procura de veículo é exclusiva de lojas de veículos
   const isLojaVeiculo = useIsLojaVeiculo()
+  const moduloFi = useModuloFi()
   const procura = useLeadProcuras(currentLead?.id, empresaId, isOpen && isLojaVeiculo)
 
   if (!isOpen || !currentLead) return null
@@ -84,6 +88,9 @@ export function LeadDetailModal(props: LeadDetailModalProps) {
       theme: 'teal',
       badge: procura.novos,
     })
+    if (moduloFi) {
+      sections.push({ id: 'financiamento', label: 'Financiamento', icon: BanknotesIcon, theme: 'green' })
+    }
   }
   sections.push({
     id: 'interactions',
@@ -166,6 +173,8 @@ export function LeadDetailModal(props: LeadDetailModalProps) {
             }}
           />
         )
+      case 'financiamento':
+        return <LeadSimulacoesSection leadId={currentLead.id} readOnly={m.isReadOnly} />
       case 'interactions':
         return (
           <LeadInteractionsCard

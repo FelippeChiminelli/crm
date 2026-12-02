@@ -60,6 +60,7 @@ interface AuthContextType {
   empresaNicho: string | null
   empresaNome: string | null
   empresaAtiva: boolean | null
+  moduloFi: boolean
   isEmpresaDesativada: boolean
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
@@ -214,7 +215,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const cachedInMemory = lastProfileRef.current
         const memoryMissingEmpresaAtiva =
           !!cachedInMemory.empresa_id && cachedInMemory.empresa_ativa === undefined
-        if (!memoryMissingEmpresaAtiva) {
+        const memoryMissingModuloFi =
+          !!cachedInMemory.empresa_id && cachedInMemory.empresa_modulo_fi === undefined
+        if (!memoryMissingEmpresaAtiva && !memoryMissingModuloFi) {
           if (!(await isSessionForUser(userId))) return
           setProfile(cachedInMemory)
           const role: UserRole = cachedInMemory.is_admin ? 'ADMIN' : 'VENDEDOR'
@@ -242,7 +245,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
           const cached = JSON.parse(cachedRaw) as ProfileWithRole
           const cacheMissingEmpresaAtiva =
             !!cached.empresa_id && cached.empresa_ativa === undefined
-          if (!cacheMissingEmpresaAtiva && (await isSessionForUser(userId))) {
+          const cacheMissingModuloFi =
+            !!cached.empresa_id && cached.empresa_modulo_fi === undefined
+          if (!cacheMissingEmpresaAtiva && !cacheMissingModuloFi && (await isSessionForUser(userId))) {
             lastProfileRef.current = cached
             setProfile(cached)
             const role: UserRole = cached.is_admin ? 'ADMIN' : 'VENDEDOR'
@@ -635,6 +640,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const empresaNicho = profile?.empresa_nicho ?? null
   const empresaNome = profile?.empresa_nome ?? null
+  const moduloFi = profile?.empresa_modulo_fi === true
   const isEmpresaDesativada = !!profile?.empresa_id && profile.empresa_ativa === false
   const empresaAtiva: boolean | null = !isAuthenticated
     ? true
@@ -654,6 +660,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     empresaNicho,
     empresaNome,
     empresaAtiva,
+    moduloFi,
     isEmpresaDesativada,
     logout: handleLogout,
     refreshUser,

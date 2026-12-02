@@ -29,6 +29,7 @@ const EstoquePage = lazy(() => import('../pages/EstoquePage'));
 const ProdutosPage = lazy(() => import('../pages/ProdutosPage'));
 const LeadPage = lazy(() => import('../pages/LeadPage'));
 const LeadsSemContatoPage = lazy(() => import('../pages/LeadsSemContatoPage'));
+const FiRoutes = lazy(() => import('../features/fi/FiRoutes'));
 
 // Lazy loading do módulo Aucta Admin (parceiros) — chunk separado,
 // não é baixado em sessões de tenant comum.
@@ -200,6 +201,14 @@ export default function AppRoutes() {
           <ProtectedRoute>
             <PermissionRoute requiredNicho="loja_veiculo">
               <EstoquePage />
+            </PermissionRoute>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/fi/*" element={
+          <ProtectedRoute>
+            <PermissionRoute requiredNicho="loja_veiculo" requireModuloFi>
+              <FiRoutes />
             </PermissionRoute>
           </ProtectedRoute>
         } />

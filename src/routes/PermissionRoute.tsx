@@ -12,6 +12,7 @@ interface PermissionRouteProps {
   requireAuth?: boolean
   requiredNicho?: string
   excludedNicho?: string
+  requireModuloFi?: boolean
 }
 
 /**
@@ -32,7 +33,8 @@ export const PermissionRoute: React.FC<PermissionRouteProps> = ({
   adminOnly = false,
   requireAuth = true,
   requiredNicho,
-  excludedNicho
+  excludedNicho,
+  requireModuloFi = false
 }) => {
   const { 
     isAuthenticated, 
@@ -40,7 +42,8 @@ export const PermissionRoute: React.FC<PermissionRouteProps> = ({
     userRole, 
     isAdmin, 
     hasPermission,
-    empresaNicho
+    empresaNicho,
+    moduloFi
   } = useAuthContext()
 
   // Aguardar carregamento
@@ -77,6 +80,10 @@ export const PermissionRoute: React.FC<PermissionRouteProps> = ({
 
   // Verificar nicho da empresa (exclusão)
   if (excludedNicho && empresaNicho === excludedNicho) {
+    return <Navigate to={fallbackPath} replace />
+  }
+
+  if (requireModuloFi && !moduloFi) {
     return <Navigate to={fallbackPath} replace />
   }
 

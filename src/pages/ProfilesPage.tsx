@@ -13,9 +13,13 @@ import {
   EyeIcon,
   EyeSlashIcon,
   ShieldCheckIcon,
-  ChatBubbleLeftRightIcon
+  ChatBubbleLeftRightIcon,
+  BanknotesIcon
 } from '@heroicons/react/24/outline'
 import { GreetingMessagesTab } from '../components/profile/GreetingMessagesTab'
+import { CredenciaisBancosTab } from '../features/fi/components/CredenciaisBancosTab'
+import { useIsLojaVeiculo } from '../hooks/useIsLojaVeiculo'
+import { useModuloFi } from '../hooks/useModuloFi'
 
 export default function ProfilesPage() {
   const { refreshUser, user } = useAuthContext()
@@ -23,7 +27,9 @@ export default function ProfilesPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<'profile' | 'security' | 'email' | 'greeting'>('profile')
+  const [activeTab, setActiveTab] = useState<'profile' | 'security' | 'email' | 'greeting' | 'bancos'>('profile')
+  const isLojaVeiculo = useIsLojaVeiculo()
+  const moduloFi = useModuloFi()
 
   // Form states
   const [formData, setFormData] = useState({
@@ -334,6 +340,21 @@ export default function ProfilesPage() {
                       Saudação
                     </div>
                   </button>
+                  {isLojaVeiculo && moduloFi && (
+                    <button
+                      onClick={() => setActiveTab('bancos')}
+                      className={`py-3 px-1 border-b-2 font-medium text-sm ${
+                        activeTab === 'bancos'
+                          ? 'border-primary-500 text-primary-600'
+                          : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <BanknotesIcon className="w-4 h-4" />
+                        Credenciais dos bancos
+                      </div>
+                    </button>
+                  )}
                 </nav>
               </div>
 
@@ -651,6 +672,10 @@ export default function ProfilesPage() {
 
                 {activeTab === 'greeting' && (
                   <GreetingMessagesTab />
+                )}
+
+                {activeTab === 'bancos' && isLojaVeiculo && moduloFi && (
+                  <CredenciaisBancosTab />
                 )}
               </div>
             </div>
