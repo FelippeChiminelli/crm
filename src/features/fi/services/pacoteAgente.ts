@@ -37,6 +37,9 @@ function salvarArquivo(blob: Blob, nome: string): void {
   const link = document.createElement('a')
   link.href = url
   link.download = nome
+  link.rel = 'noopener'
+  document.body.appendChild(link)
   link.click()
+  link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
