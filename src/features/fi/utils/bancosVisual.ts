@@ -21,10 +21,20 @@ const BANCOS: Record<string, BancoVisual> = {
   '341': { cor: '#ec7000', sigla: 'IT', logo: '/bancos/341.svg' },
   '033': { cor: '#ec0000', sigla: 'SA', logo: '/bancos/033.svg' },
   '623': { cor: '#3c3c3c', sigla: 'PAN', logo: '/bancos/623.svg' },
-  '342': { cor: '#1cc48b', sigla: 'CR', logo: '/bancos/342.png' },
+  '342': { cor: '#65a30d', sigla: 'CR', logo: '/bancos/342.svg' },
   '613': { cor: '#d71920', sigla: 'OM' },
   '378': { cor: '#00539b', sigla: 'BBC' },
-  '707': { cor: '#0d1b3e', sigla: 'D' },
+  '707': {
+    cor: '#0d1b3e',
+    sigla: 'D',
+    logo: '/bancos/707.png',
+    camposExtras: [
+      { chave: 'codigo_promotora', rotulo: 'Código da promotora', placeholder: 'Só números', somenteNumeros: true },
+      { chave: 'codigo_loja', rotulo: 'Código da loja', placeholder: 'Só números', somenteNumeros: true },
+      { chave: 'codigo_vendedor', rotulo: 'Código do vendedor', placeholder: 'Só números', somenteNumeros: true },
+      { chave: 'codigo_operador', rotulo: 'Código do operador', placeholder: 'Só números', somenteNumeros: true }
+    ]
+  },
   '393': {
     cor: '#001e50',
     sigla: 'VW',

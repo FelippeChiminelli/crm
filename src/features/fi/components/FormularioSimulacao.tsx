@@ -37,11 +37,12 @@ export function FormularioSimulacao({ leadInicial, bancos, credencialDo, onSolic
   const [entrada, setEntrada] = useState<number | null>(null)
   const [uf, setUf] = useState('SC')
   const [observacoes, setObservacoes] = useState('')
-  const [escolhidos, setEscolhidos] = useState<string[]>(() => bancos.map((b) => b.codigo))
+  const [escolhidos, setEscolhidos] = useState<string[]>([])
   const [enviando, setEnviando] = useState(false)
 
   const enviar = async () => {
-    const problema = lead ? validar(cpf, nascimento, placa, valor, entrada, escolhidos) : 'Escolha o lead.'
+    const telefone = (lead?.phone ?? '').replace(/\D/g, '')
+    const problema = lead ? validar(cpf, nascimento, placa, valor, entrada, escolhidos, telefone) : 'Escolha o lead.'
     if (problema) return showError('Confira os dados', problema)
     const negociacao: Negociacao = {
       cpf: cpf.replace(/\D/g, ''),
@@ -50,6 +51,7 @@ export function FormularioSimulacao({ leadInicial, bancos, credencialDo, onSolic
       valor_veiculo: valor!.toFixed(2),
       entrada: entrada ? entrada.toFixed(2) : null,
       uf_licenciamento: uf,
+      telefone: telefone || null,
       observacoes: observacoes.trim() || null
     }
     setEnviando(true)
@@ -128,7 +130,15 @@ export function FormularioSimulacao({ leadInicial, bancos, credencialDo, onSolic
   )
 }
 
-function validar(cpf: string, nascimento: string, placa: string, valor: number | null, entrada: number | null, bancos: string[]): string | null {
+function validar(
+  cpf: string,
+  nascimento: string,
+  placa: string,
+  valor: number | null,
+  entrada: number | null,
+  bancos: string[],
+  telefone: string
+): string | null {
   if (!crmValidation.cpf(cpf)) return 'CPF inválido.'
   if (!nascimento) return 'Informe a data de nascimento.'
   if (!crmValidation.birthDate(nascimento)) return 'O cliente precisa ter 18 anos ou mais.'
@@ -136,5 +146,6 @@ function validar(cpf: string, nascimento: string, placa: string, valor: number |
   if (!valor) return 'Informe o valor do veículo.'
   if (entrada !== null && entrada >= valor) return 'A entrada precisa ser menor que o valor do veículo.'
   if (bancos.length === 0) return 'Escolha ao menos um banco.'
+  if (bancos.includes('623') && telefone.length < 10) return 'O Pan pede o celular do cliente. Cadastre o telefone no lead.'
   return null
 }

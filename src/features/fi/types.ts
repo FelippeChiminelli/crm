@@ -65,6 +65,7 @@ export interface Negociacao {
   data_nascimento?: string | null
   entrada?: string | null
   uf_licenciamento?: string | null
+  telefone?: string | null
   versao?: string | null
   observacoes?: string | null
 }

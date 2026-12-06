@@ -78,8 +78,8 @@ export async function listarSimulacoes(leadId?: string): Promise<FiSimulacao[]> 
   return (data ?? []) as unknown as FiSimulacao[]
 }
 
-export async function obterLead(leadId: string): Promise<{ id: string; name: string } | null> {
-  const { data, error } = await supabase.from('leads').select('id, name').eq('id', leadId).maybeSingle()
+export async function obterLead(leadId: string): Promise<{ id: string; name: string; phone: string | null } | null> {
+  const { data, error } = await supabase.from('leads').select('id, name, phone').eq('id', leadId).maybeSingle()
   falhou(error)
   return data
 }

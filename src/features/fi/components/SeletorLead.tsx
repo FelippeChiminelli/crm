@@ -7,6 +7,7 @@ import { buscarLeads } from '../services/fiService'
 export interface LeadEscolhido {
   id: string
   name: string
+  phone?: string | null
 }
 
 interface SeletorLeadProps {
@@ -88,7 +89,7 @@ export function SeletorLead({ lead, onChange, inputClass }: SeletorLeadProps) {
                 <li key={o.id}>
                   <button
                     type="button"
-                    onClick={() => onChange({ id: o.id, name: o.name })}
+                    onClick={() => onChange({ id: o.id, name: o.name, phone: o.phone })}
                     className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50"
                   >
                     <span className="font-medium text-gray-900">{o.name}</span>
@@ -116,7 +117,7 @@ export function SeletorLead({ lead, onChange, inputClass }: SeletorLeadProps) {
         initialName={sugestao.nome}
         initialPhone={sugestao.telefone}
         onSubmit={criar}
-        onLeadCreated={(criado) => onChange({ id: criado.id, name: criado.name })}
+        onLeadCreated={(criado) => onChange({ id: criado.id, name: criado.name, phone: criado.phone ?? sugestao.telefone })}
       />
     </div>
   )

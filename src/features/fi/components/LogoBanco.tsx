@@ -9,7 +9,7 @@ interface LogoBancoProps {
 
 const TAMANHOS = { sm: 'w-9 h-9', md: 'w-11 h-11' }
 
-/** Logo do banco num quadrado branco; sem arquivo de logo, a sigla na cor do banco. */
+/** Símbolo do banco num quadrado branco; sem arquivo de logo, a sigla na cor do banco. */
 export function LogoBanco({ codigo, nome, tamanho = 'md' }: LogoBancoProps) {
   const visual = visualDoBanco(codigo, nome)
   const [falhou, setFalhou] = useState(false)
