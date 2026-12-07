@@ -78,7 +78,7 @@ export default function ClienteResultadosPage() {
               )
             }
           >
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {lote.simulacoes.map((s) => (
                 <CardBanco key={s.id} simulacao={s} nomeBanco={nomeBanco(s.banco)} />
               ))}

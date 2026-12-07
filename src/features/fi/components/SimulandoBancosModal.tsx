@@ -38,7 +38,7 @@ export function SimulandoBancosModal({ lote, nomeBanco, onClose }: SimulandoBanc
 
   return createPortal(
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10000] p-4">
-      <div className="bg-gray-50 rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col">
+      <div className="bg-gray-50 rounded-xl shadow-xl max-w-6xl w-full max-h-[90vh] flex flex-col">
         <div className="flex items-start justify-between px-5 py-4 bg-white rounded-t-xl border-b border-gray-100">
           <div>
             <h2 className="text-base font-semibold text-gray-900">Simulando bancos</h2>
@@ -58,7 +58,7 @@ export function SimulandoBancosModal({ lote, nomeBanco, onClose }: SimulandoBanc
           </div>
         </div>
 
-        <div className="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {ordenarPorChegada(lote.simulacoes).map((s) => (
             <CardBanco key={s.id} simulacao={s} nomeBanco={nomeBanco(s.banco)} />
           ))}
