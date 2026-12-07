@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowPathIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 import type { FiSimulacao, ResultadoSimulacao } from '../types'
 import { cronometro, moeda } from '../utils/formatacao'
-import { emAndamento, opcoesVersaoDe, resultadoDe, seloDe } from '../utils/situacao'
+import { emAndamento, opcoesVersaoDe, resultadoDe, seloDe, temDetalhes } from '../utils/situacao'
 import { CaixaErro } from './CaixaErro'
 import { DetalhesResultado } from './DetalhesResultado'
 import { EscolhaVersao } from './EscolhaVersao'
@@ -57,10 +57,16 @@ export function CardBanco({ simulacao, nomeBanco }: CardBancoProps) {
                 {resultado.mensagem}
               </p>
             )}
-            <button onClick={() => setDetalhes((v) => !v)} className="text-xs font-medium text-primary-600 hover:underline">
-              {detalhes ? 'Ocultar taxas, seguros e tarifas' : 'Ver taxas, seguros e tarifas'}
-            </button>
-            {detalhes && <DetalhesResultado resultado={resultado} />}
+            {temDetalhes(resultado) ? (
+              <>
+                <button onClick={() => setDetalhes((v) => !v)} className="text-xs font-medium text-primary-600 hover:underline">
+                  {detalhes ? 'Ocultar taxas, seguros e tarifas' : 'Ver taxas, seguros e tarifas'}
+                </button>
+                {detalhes && <DetalhesResultado resultado={resultado} />}
+              </>
+            ) : (
+              <p className="text-xs text-gray-500">O {nomeBanco} não informa taxas, seguros e tarifas na simulação.</p>
+            )}
           </>
         )}
       </div>

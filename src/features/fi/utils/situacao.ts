@@ -53,6 +53,14 @@ export function resultadoDe(simulacao: FiSimulacao): ResultadoSimulacao | null {
   return r && 'status' in r ? r : null
 }
 
+/** Alguns portais, como o do Pan, só mostram parcelas na simulação. */
+export function temDetalhes(r: ResultadoSimulacao): boolean {
+  return Boolean(
+    r.taxa_mensal || r.taxa_anual || r.cet_mensal || r.cet_anual || r.primeiro_vencimento ||
+      r.tabela_comercial || r.seguros.length || r.tarifas.length
+  )
+}
+
 export function opcoesVersaoDe(simulacao: FiSimulacao): string[] {
   const r = simulacao.resultado
   return r && 'opcoes_versao' in r ? r.opcoes_versao : []
