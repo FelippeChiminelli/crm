@@ -22,6 +22,7 @@ import {
 import { useAuthContext } from '../../contexts/AuthContext';
 import { ImpersonationBanner } from './ImpersonationBanner';
 import { SupportWhatsAppButton } from './SupportWhatsAppButton';
+import { AvisoSimulacoes } from '../../features/fi/components/AvisoSimulacoes';
 import { NotificationBell } from '../notifications/NotificationBell';
 import { useSidebar } from '../../hooks/useSidebar';
 import { useProfile } from '../../hooks/useProfile';
@@ -509,6 +510,7 @@ export function MainLayout({ children }: MainLayoutProps) {
       <ImpersonationBanner />
 
       <SupportWhatsAppButton />
+      {moduloFi && <AvisoSimulacoes />}
     </div>
   );
 } 

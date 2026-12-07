@@ -78,6 +78,16 @@ export async function listarSimulacoes(leadId?: string): Promise<FiSimulacao[]> 
   return (data ?? []) as unknown as FiSimulacao[]
 }
 
+/** Situação de cada banco de um lote e o nome do lead, para o aviso de conclusão. */
+export async function statusDoLote(
+  loteId: string
+): Promise<{ lead: string | null; simulacoes: { status: FiSimulacao['status']; resultado: { status?: string } | null }[] }> {
+  const { data, error } = await supabase.from('fi_simulacoes').select('status, resultado, leads(name)').eq('lote_id', loteId)
+  falhou(error)
+  const linhas = (data ?? []) as unknown as { status: FiSimulacao['status']; resultado: { status?: string } | null; leads: { name: string } | null }[]
+  return { lead: linhas[0]?.leads?.name ?? null, simulacoes: linhas }
+}
+
 export async function obterLead(leadId: string): Promise<{ id: string; name: string; phone: string | null } | null> {
   const { data, error } = await supabase.from('leads').select('id, name, phone').eq('id', leadId).maybeSingle()
   falhou(error)

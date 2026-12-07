@@ -8,11 +8,14 @@ import { mascararCpf, mascararPlaca } from '../utils/formatacao'
 import { CampoMoeda } from './CampoMoeda'
 import { IconeCarro } from './layout/IconeCarro'
 import { Bloco, classeCampo, classeRotulo, Dicas } from './layout/Pagina'
+import { podeSimular } from '../utils/credencial'
 import { SeletorBancos } from './SeletorBancos'
 import { SeletorLead, type LeadEscolhido } from './SeletorLead'
 
 interface FormularioSimulacaoProps {
   leadInicial: LeadEscolhido | null
+  // "Nova simulação" a partir de um resultado: repete os dados, mas os bancos começam desmarcados.
+  negociacaoInicial?: Negociacao | null
   bancos: FiBanco[]
   credencialDo: (banco: string) => FiCredencial | undefined
   onSolicitada: (leadId: string, loteId: string) => void
@@ -27,18 +30,21 @@ const DICAS = [
   'Os resultados aparecem ao vivo, banco a banco, assim que cada um responder.'
 ]
 
-export function FormularioSimulacao({ leadInicial, bancos, credencialDo, onSolicitada }: FormularioSimulacaoProps) {
+export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, credencialDo, onSolicitada }: FormularioSimulacaoProps) {
   const { showError } = useToastContext()
+  const n = negociacaoInicial
   const [lead, setLead] = useState<LeadEscolhido | null>(leadInicial)
-  const [cpf, setCpf] = useState('')
-  const [nascimento, setNascimento] = useState('')
-  const [placa, setPlaca] = useState('')
-  const [valor, setValor] = useState<number | null>(null)
-  const [entrada, setEntrada] = useState<number | null>(null)
-  const [uf, setUf] = useState('SC')
-  const [observacoes, setObservacoes] = useState('')
+  const [cpf, setCpf] = useState(mascararCpf(n?.cpf ?? ''))
+  const [nascimento, setNascimento] = useState(n?.data_nascimento ?? '')
+  const [placa, setPlaca] = useState(n?.placa ?? '')
+  const [valor, setValor] = useState<number | null>(n ? Number(n.valor_veiculo) : null)
+  const [entrada, setEntrada] = useState<number | null>(n?.entrada ? Number(n.entrada) : null)
+  const [uf, setUf] = useState(n?.uf_licenciamento ?? 'SC')
+  const [observacoes, setObservacoes] = useState(n?.observacoes ?? '')
   const [escolhidos, setEscolhidos] = useState<string[]>([])
   const [enviando, setEnviando] = useState(false)
+  const liberados = bancos.filter((b) => podeSimular(credencialDo(b.codigo))).map((b) => b.codigo)
+  const todosMarcados = liberados.length > 0 && liberados.every((c) => escolhidos.includes(c))
 
   const enviar = async () => {
     const telefone = (lead?.phone ?? '').replace(/\D/g, '')
@@ -65,7 +71,7 @@ export function FormularioSimulacao({ leadInicial, bancos, credencialDo, onSolic
   }
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(240px,0.7fr)]">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <div className="space-y-4">
         <Bloco icone={IdentificationIcon} titulo="Dados do Cliente" descricao="Lead, CPF e data de nascimento usados na simulação.">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -112,9 +118,24 @@ export function FormularioSimulacao({ leadInicial, bancos, credencialDo, onSolic
         </Bloco>
       </div>
 
-      <div className="space-y-4 md:sticky md:top-0">
-        <Bloco icone={BuildingLibraryIcon} titulo="Bancos" descricao="Selecione onde simular.">
-          <SeletorBancos bancos={bancos} credencialDo={credencialDo} escolhidos={escolhidos} onChange={setEscolhidos} className="grid grid-cols-1 gap-2" />
+      <div className="space-y-4 lg:sticky lg:top-0">
+        <Bloco
+          icone={BuildingLibraryIcon}
+          titulo="Bancos"
+          descricao="Selecione onde simular."
+          acoes={
+            liberados.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setEscolhidos(todosMarcados ? [] : liberados)}
+                className="flex-shrink-0 text-xs font-medium text-primary-600 hover:underline"
+              >
+                {todosMarcados ? 'Desmarcar todos' : 'Marcar todos com credencial'}
+              </button>
+            )
+          }
+        >
+          <SeletorBancos bancos={bancos} credencialDo={credencialDo} escolhidos={escolhidos} onChange={setEscolhidos} className="grid grid-cols-1 gap-2 sm:grid-cols-2" />
         </Bloco>
         <button
           onClick={enviar}
@@ -122,12 +143,17 @@ export function FormularioSimulacao({ leadInicial, bancos, credencialDo, onSolic
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 py-3 text-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-60"
         >
           <PlayIcon className="h-5 w-5" />
-          {enviando ? 'Enviando...' : 'Executar simulação'}
+          {enviando ? 'Enviando...' : textoBotao(escolhidos.length)}
         </button>
         <Dicas itens={DICAS} />
       </div>
     </div>
   )
+}
+
+function textoBotao(quantidade: number): string {
+  if (quantidade === 0) return 'Executar simulação'
+  return `Simular em ${quantidade} ${quantidade === 1 ? 'banco' : 'bancos'}`
 }
 
 function validar(

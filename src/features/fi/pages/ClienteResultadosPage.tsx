@@ -5,12 +5,16 @@ import { useAuthContext } from '../../../contexts/AuthContext'
 import { FiLayout } from '../FiLayout'
 import { useFiBancos } from '../hooks/useFiBancos'
 import { useSimulacoes } from '../hooks/useSimulacoes'
+import type { Negociacao } from '../types'
 import { ordenarResultados } from '../utils/comparativo'
 import { formatarNascimento, mascararCpf } from '../utils/formatacao'
 import { CardBanco } from '../components/CardBanco'
 import { QuadroComparativo } from '../components/QuadroComparativo'
 import { ResumoVeiculo } from '../components/ResumoVeiculo'
 import { Bloco, Cabecalho, classeCampo, FaixaDestaque } from '../components/layout/Pagina'
+
+// A versão escolhida vale para o carro daquela simulação; numa nova, o banco pergunta de novo se precisar.
+const semVersao = ({ versao: _versao, ...resto }: Negociacao): Negociacao => resto
 
 const dataHora = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
@@ -39,7 +43,7 @@ export default function ClienteResultadosPage() {
         descricao="Veja o retorno de cada banco para este cliente."
         acoes={
           leadId && (
-            <Link to={`/fi/simulacao?lead=${leadId}`} className="flex items-center gap-1.5 rounded-lg bg-primary-500 px-3 py-2 text-sm font-medium text-white hover:bg-primary-600">
+            <Link to={`/fi/simulacao?lead=${leadId}`} state={negociacao ? { negociacao: semVersao(negociacao) } : undefined} className="flex items-center gap-1.5 rounded-lg bg-primary-500 px-3 py-2 text-sm font-medium text-white hover:bg-primary-600">
               <PlusIcon className="h-4 w-4" />
               Nova simulação
             </Link>

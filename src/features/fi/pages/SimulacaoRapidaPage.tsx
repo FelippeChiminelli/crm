@@ -1,19 +1,24 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuthContext } from '../../../contexts/AuthContext'
 import { FiLayout } from '../FiLayout'
 import { useFiBancos } from '../hooks/useFiBancos'
 import { useSimulacoes } from '../hooks/useSimulacoes'
 import { obterLead } from '../services/fiService'
+import type { Negociacao } from '../types'
 import { FormularioSimulacao } from '../components/FormularioSimulacao'
 import { SimulandoBancosModal } from '../components/SimulandoBancosModal'
 import { Cabecalho, FaixaDestaque } from '../components/layout/Pagina'
 
-/** Aceita ?lead=<id> para abrir já com o lead escolhido (vindo da tela do lead). */
+/**
+ * Aceita ?lead=<id> para abrir já com o lead escolhido (vindo da tela do lead).
+ * Vinda dos resultados, a navegação traz em `state.negociacao` os dados da simulação anterior.
+ */
 export default function SimulacaoRapidaPage() {
   const [params] = useSearchParams()
   const leadParam = params.get('lead')
+  const negociacaoAnterior = (useLocation().state as { negociacao?: Negociacao } | null)?.negociacao ?? null
   const { user } = useAuthContext()
   const { bancos, credencialDo, nomeBanco, loading } = useFiBancos(user?.id)
   const leadQuery = useQuery({ queryKey: ['fi-lead', leadParam], queryFn: () => obterLead(leadParam!), enabled: !!leadParam })
@@ -24,7 +29,7 @@ export default function SimulacaoRapidaPage() {
   const carregando = loading || (!!leadParam && leadQuery.isLoading)
 
   return (
-    <FiLayout>
+    <FiLayout largo>
       <Cabecalho
         secao="Simulação"
         titulo="Simulação"
@@ -43,6 +48,7 @@ export default function SimulacaoRapidaPage() {
         <FormularioSimulacao
           key={leadQuery.data?.id ?? 'novo'}
           leadInicial={leadQuery.data ?? null}
+          negociacaoInicial={negociacaoAnterior}
           bancos={bancos}
           credencialDo={credencialDo}
           onSolicitada={(leadId, loteId) => setEnviada({ leadId, loteId })}

@@ -12,8 +12,8 @@ const SUBMENU = [
   { para: '/fi/conexao', rotulo: 'Conexão do computador', icone: ComputerDesktopIcon }
 ]
 
-/** Layout do F&I: menu principal do CRM e, ao lado, o submenu do módulo. */
-export function FiLayout({ children }: { children: ReactNode }) {
+/** Layout do F&I: menu principal do CRM e, ao lado, o submenu do módulo. `largo` usa a largura da tela toda. */
+export function FiLayout({ children, largo }: { children: ReactNode; largo?: boolean }) {
   return (
     <MainLayout>
       <div className="flex h-full flex-col lg:flex-row overflow-hidden bg-gray-50">
@@ -36,7 +36,7 @@ export function FiLayout({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-6">
+          <div className={`mx-auto space-y-5 px-4 py-5 sm:px-6 sm:py-6 ${largo ? 'max-w-screen-2xl' : 'max-w-6xl'}`}>
             <AlertaAgente />
             {children}
           </div>

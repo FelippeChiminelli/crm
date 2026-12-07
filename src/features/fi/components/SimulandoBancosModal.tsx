@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { ClockIcon, XMarkIcon } from '@heroicons/react/24/outline'
@@ -8,6 +8,7 @@ import type { LoteSimulacao } from '../hooks/useSimulacoes'
 import { cancelarSimulacao } from '../services/fiService'
 import type { FiSimulacao } from '../types'
 import { cronometro } from '../utils/formatacao'
+import { marcarLoteAberto } from '../utils/lotesAbertos'
 import { emAndamento } from '../utils/situacao'
 import { CardBanco } from './CardBanco'
 import { ResumoVeiculo } from './ResumoVeiculo'
@@ -25,6 +26,7 @@ export function SimulandoBancosModal({ lote, nomeBanco, onClose }: SimulandoBanc
   const navigate = useNavigate()
   const leadId = lote.simulacoes[0]?.lead_id
   const [cancelando, setCancelando] = useState(false)
+  useEffect(() => marcarLoteAberto(lote.id), [lote.id])
   const rodando = lote.simulacoes.some(emAndamento)
   const agora = useAgora(rodando)
   const fim = rodando ? agora : Math.max(...lote.simulacoes.map((s) => instante(s.concluido_em ?? s.created_at)))
