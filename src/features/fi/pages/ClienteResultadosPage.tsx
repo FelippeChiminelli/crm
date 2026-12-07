@@ -5,8 +5,10 @@ import { useAuthContext } from '../../../contexts/AuthContext'
 import { FiLayout } from '../FiLayout'
 import { useFiBancos } from '../hooks/useFiBancos'
 import { useSimulacoes } from '../hooks/useSimulacoes'
+import { ordenarResultados } from '../utils/comparativo'
 import { formatarNascimento, mascararCpf } from '../utils/formatacao'
 import { CardBanco } from '../components/CardBanco'
+import { QuadroComparativo } from '../components/QuadroComparativo'
 import { Bloco, Cabecalho, classeCampo, FaixaDestaque } from '../components/layout/Pagina'
 
 const dataHora = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
@@ -62,6 +64,8 @@ export default function ClienteResultadosPage() {
             <p className="text-sm text-gray-500">Observações: {negociacao?.observacoes || 'Sem observações'}</p>
           </div>
 
+          <QuadroComparativo simulacoes={lote.simulacoes} nomeBanco={nomeBanco} />
+
           <Bloco
             icone={ChartBarIcon}
             titulo="Resultados por Banco"
@@ -79,7 +83,7 @@ export default function ClienteResultadosPage() {
             }
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {lote.simulacoes.map((s) => (
+              {ordenarResultados(lote.simulacoes).map((s) => (
                 <CardBanco key={s.id} simulacao={s} nomeBanco={nomeBanco(s.banco)} />
               ))}
             </div>
