@@ -9,6 +9,7 @@ import { ordenarResultados } from '../utils/comparativo'
 import { formatarNascimento, mascararCpf } from '../utils/formatacao'
 import { CardBanco } from '../components/CardBanco'
 import { QuadroComparativo } from '../components/QuadroComparativo'
+import { ResumoVeiculo } from '../components/ResumoVeiculo'
 import { Bloco, Cabecalho, classeCampo, FaixaDestaque } from '../components/layout/Pagina'
 
 const dataHora = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
@@ -62,6 +63,9 @@ export default function ClienteResultadosPage() {
             <p className="text-sm text-gray-500">CPF: {mascararCpf(negociacao?.cpf ?? '')}</p>
             <p className="text-sm text-gray-500">Nascimento: {formatarNascimento(negociacao?.data_nascimento)}</p>
             <p className="text-sm text-gray-500">Observações: {negociacao?.observacoes || 'Sem observações'}</p>
+            <div className="mt-3 border-t border-gray-100 pt-3">
+              <ResumoVeiculo simulacoes={lote.simulacoes} />
+            </div>
           </div>
 
           <QuadroComparativo simulacoes={lote.simulacoes} nomeBanco={nomeBanco} />

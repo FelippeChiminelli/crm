@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { BoltIcon, ComputerDesktopIcon, HomeIcon, KeyIcon, UserGroupIcon } from '@heroicons/react/24/outline'
 import { MainLayout } from '../../components/layout/MainLayout'
+import { AlertaAgente } from './components/agente/AlertaAgente'
 
 const SUBMENU = [
   { para: '/fi', rotulo: 'Início', icone: HomeIcon, exato: true },
@@ -35,7 +36,10 @@ export function FiLayout({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-6">{children}</div>
+          <div className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-6">
+            <AlertaAgente />
+            {children}
+          </div>
         </main>
       </div>
     </MainLayout>

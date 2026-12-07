@@ -10,6 +10,7 @@ import type { FiSimulacao } from '../types'
 import { cronometro } from '../utils/formatacao'
 import { emAndamento } from '../utils/situacao'
 import { CardBanco } from './CardBanco'
+import { ResumoVeiculo } from './ResumoVeiculo'
 
 interface SimulandoBancosModalProps {
   lote: LoteSimulacao
@@ -56,6 +57,10 @@ export function SimulandoBancosModal({ lote, nomeBanco, onClose }: SimulandoBanc
               <XMarkIcon className="w-5 h-5" />
             </button>
           </div>
+        </div>
+
+        <div className="px-5 py-3 bg-white border-b border-gray-100">
+          <ResumoVeiculo simulacoes={lote.simulacoes} />
         </div>
 
         <div className="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

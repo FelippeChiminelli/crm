@@ -3,16 +3,18 @@ import { Link } from 'react-router-dom'
 import { MagnifyingGlassIcon, UserGroupIcon, UserIcon } from '@heroicons/react/24/outline'
 import { FiLayout } from '../FiLayout'
 import { useSimulacoes } from '../hooks/useSimulacoes'
-import { clientesDosLotes, seloDoLote } from '../utils/clientes'
+import { clientesDosLotes, seloDoLote, situacaoDoLote, type SituacaoCliente } from '../utils/clientes'
 import { mascararCpf } from '../utils/formatacao'
+import { FiltroSituacao } from '../components/FiltroSituacao'
 import { Bloco, Cabecalho, classeCampo, FaixaDestaque } from '../components/layout/Pagina'
 
 export default function ClientesPage() {
   const { lotes, loading } = useSimulacoes()
   const [busca, setBusca] = useState('')
+  const [situacao, setSituacao] = useState<SituacaoCliente | null>(null)
   const clientes = useMemo(() => clientesDosLotes(lotes), [lotes])
 
-  const visiveis = useMemo(() => {
+  const encontrados = useMemo(() => {
     const termo = busca.trim().toLowerCase()
     const digitos = termo.replace(/\D/g, '')
     if (!termo) return clientes
@@ -20,6 +22,14 @@ export default function ClientesPage() {
       (c) => c.nome.toLowerCase().includes(termo) || c.placa.toLowerCase().includes(termo) || (digitos.length >= 3 && c.cpf.includes(digitos))
     )
   }, [clientes, busca])
+
+  const contagem = useMemo(() => {
+    const total = { aprovado: 0, simulando: 0, reprovado: 0, versao: 0, sem_resposta: 0 }
+    for (const c of encontrados) total[situacaoDoLote(c.ultimoLote)] += 1
+    return total
+  }, [encontrados])
+
+  const visiveis = situacao ? encontrados.filter((c) => situacaoDoLote(c.ultimoLote) === situacao) : encontrados
 
   return (
     <FiLayout>
@@ -33,6 +43,10 @@ export default function ClientesPage() {
           <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input className={`${classeCampo} pl-9`} placeholder="Digite o nome, CPF ou placa do cliente..." value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
+
+        {!loading && clientes.length > 0 && (
+          <FiltroSituacao contagem={contagem} total={encontrados.length} valor={situacao} onChange={setSituacao} />
+        )}
 
         {loading ? (
           <p className="text-sm text-gray-500">Carregando...</p>

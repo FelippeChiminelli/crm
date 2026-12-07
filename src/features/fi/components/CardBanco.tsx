@@ -70,19 +70,17 @@ export function CardBanco({ simulacao, nomeBanco }: CardBancoProps) {
   )
 }
 
+/** Só o que muda de banco para banco; veículo, valor e entrada pedida ficam no resumo do lote. */
 function Resumo({ simulacao, resultado }: { simulacao: FiSimulacao; resultado: ResultadoSimulacao | null }) {
-  const negociacao = simulacao.entrada.negociacao
-  const valor = resultado?.valor_veiculo ?? negociacao.valor_veiculo
-  const entrada = resultado?.entrada ?? negociacao.entrada ?? null
-  const financiado = resultado?.valor_financiado ?? (entrada ? String(Number(valor) - Number(entrada)) : null)
+  if (!resultado) return null
+  const pedida = simulacao.entrada.negociacao.entrada
+  const entradaMudou = resultado.entrada && (!pedida || Number(resultado.entrada) !== Number(pedida))
 
   const linhas: [string, string, string?][] = [
-    ['Veículo', resultado?.veiculo ?? negociacao.placa],
-    ['Valor do veículo', moeda(valor)],
-    ['Entrada do cliente', moeda(entrada), 'text-green-700 font-semibold'],
-    ['Entrada mínima', moeda(resultado?.entrada_minima)],
-    ['Valor financiado', moeda(financiado)]
+    ['Entrada mínima', moeda(resultado.entrada_minima)],
+    ['Valor financiado', moeda(resultado.valor_financiado)]
   ]
+  if (entradaMudou) linhas.unshift(['Entrada usada pelo banco', moeda(resultado.entrada), 'text-green-700 font-semibold'])
 
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-xs">
