@@ -245,11 +245,21 @@ export async function deletePipeline(id: string) {
   
   const empresaId = await getUserEmpresaId()
   
-  return supabase
+  const result = await supabase
     .from('pipelines')
     .delete()
     .eq('id', id)
     .eq('empresa_id', empresaId)
+
+  if (result.error) {
+    // 57014 = statement timeout (cascade de etapas/leads demorou demais)
+    if (result.error.code === '57014') {
+      throw new Error('A exclusão demorou demais e foi cancelada pelo banco. Tente novamente ou contate o suporte.')
+    }
+    throw new Error(result.error.message || 'Não foi possível excluir o funil')
+  }
+
+  return result
 }
 
 // Nova função para criar pipeline com etapas

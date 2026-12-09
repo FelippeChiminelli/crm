@@ -242,8 +242,12 @@ export function ManagePipelinesModal({
     if (editingPipeline?.id === pipelineId) {
       cancelEdit() // Cancelar edição se estiver editando o funil que será excluído
     }
-    await onDeletePipeline(pipelineId, pipelineName)
-    showSuccess(`Funil "${pipelineName}" excluído com sucesso!`)
+    try {
+      await onDeletePipeline(pipelineId, pipelineName)
+      showSuccess(`Funil "${pipelineName}" excluído com sucesso!`)
+    } catch {
+      // erro já exibido por handleDeletePipeline
+    }
   }
 
   const handleDuplicate = async (pipeline: Pipeline) => {
