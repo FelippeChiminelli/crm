@@ -23,7 +23,7 @@ export default function ConexaoPage() {
     if (!dispositivo) return
     try {
       await desconectarDispositivo(dispositivo.id)
-      showSuccess('Computador desconectado')
+      showSuccess('Computador desconectado', 'O Aucta Agente se remove dele sozinho assim que estiver ligado.')
       recarregar()
     } catch (err) {
       showError('Não foi possível desconectar', err instanceof Error ? err.message : '')
@@ -49,7 +49,7 @@ export default function ConexaoPage() {
         acoes={
           dispositivo && (
             <button onClick={() => setConfirmarDesconexao(true)} className="text-xs text-gray-500 hover:text-red-600">
-              Desconectar computador
+              Desconectar e desinstalar
             </button>
           )
         }
@@ -66,8 +66,8 @@ export default function ConexaoPage() {
       <ConfirmDialog
         isOpen={confirmarDesconexao}
         title="Desconectar este computador?"
-        message="As simulações param de usar este computador até você conectar um novo com o Aucta Agente."
-        confirmText="Desconectar"
+        message="O Aucta Agente é removido deste computador em até 1 minuto (ou quando ele for ligado, se estiver desligado). As simulações param até você instalar o agente de novo, neste ou em outro computador."
+        confirmText="Desconectar e desinstalar"
         cancelText="Cancelar"
         onClose={() => setConfirmarDesconexao(false)}
         onConfirm={desconectar}
