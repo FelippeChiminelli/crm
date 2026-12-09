@@ -2,24 +2,20 @@ import { useEffect, useState } from 'react'
 import { NewLeadModal } from '../../../components/kanban/modals/NewLeadModal'
 import { createLead } from '../../../services/leadService'
 import { createCustomValue } from '../../../services/leadCustomValueService'
-import { buscarLeads } from '../services/fiService'
+import { buscarLeads, type LeadDaSimulacao } from '../services/fiService'
 
 export interface LeadEscolhido {
   id: string
   name: string
   phone?: string | null
+  cpf?: string | null
+  data_nascimento?: string | null
 }
 
 interface SeletorLeadProps {
   lead: LeadEscolhido | null
   onChange: (lead: LeadEscolhido | null) => void
   inputClass: string
-}
-
-interface OpcaoLead {
-  id: string
-  name: string
-  phone: string | null
 }
 
 /** O que foi digitado vai para o nome, ou para o telefone quando são só números. */
@@ -32,7 +28,7 @@ function sugestaoDoTermo(termo: string): { nome: string; telefone: string } {
 /** Busca o lead por nome ou telefone; a simulação fica registrada nele. */
 export function SeletorLead({ lead, onChange, inputClass }: SeletorLeadProps) {
   const [termo, setTermo] = useState('')
-  const [opcoes, setOpcoes] = useState<OpcaoLead[]>([])
+  const [opcoes, setOpcoes] = useState<LeadDaSimulacao[]>([])
   const [buscando, setBuscando] = useState(false)
   const [cadastrando, setCadastrando] = useState(false)
 
@@ -78,7 +74,7 @@ export function SeletorLead({ lead, onChange, inputClass }: SeletorLeadProps) {
           <input
             id="fi-lead"
             className={inputClass}
-            placeholder="Nome ou telefone do lead"
+            placeholder="Nome, telefone ou final do telefone"
             value={termo}
             onChange={(e) => setTermo(e.target.value)}
             autoComplete="off"
@@ -89,7 +85,7 @@ export function SeletorLead({ lead, onChange, inputClass }: SeletorLeadProps) {
                 <li key={o.id}>
                   <button
                     type="button"
-                    onClick={() => onChange({ id: o.id, name: o.name, phone: o.phone })}
+                    onClick={() => onChange(o)}
                     className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50"
                   >
                     <span className="font-medium text-gray-900">{o.name}</span>

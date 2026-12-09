@@ -23,6 +23,7 @@ const BANCOS: Record<string, BancoVisual> = {
   '623': { cor: '#3c3c3c', sigla: 'PAN', logo: '/bancos/623.svg' },
   '342': { cor: '#65a30d', sigla: 'CR', logo: '/bancos/342.svg' },
   '336': { cor: '#242424', sigla: 'C6', logo: '/bancos/336.svg' },
+  '237': { cor: '#cc092f', sigla: 'BRA', logo: '/bancos/237.svg' },
   '613': { cor: '#d71920', sigla: 'OM' },
   '378': { cor: '#00539b', sigla: 'BBC' },
   '707': {

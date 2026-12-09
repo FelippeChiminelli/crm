@@ -28,19 +28,25 @@ export function useSimulacoes(leadId?: string, enabled = true) {
 
   useEffect(() => {
     if (!enabled) return
-    return escutarSimulacoes(leadId, (simulacao) => {
-      let nova = false
-      queryClient.setQueryData<FiSimulacao[]>(fiKeys.simulacoes(leadId), (atuais = []) => {
-        const anterior = atuais.find((s) => s.id === simulacao.id)
-        nova = !anterior
-        const mesclada = { ...simulacao, leads: anterior?.leads ?? simulacao.leads }
-        return [mesclada, ...atuais.filter((s) => s.id !== simulacao.id)].sort(
-          (a, b) => instante(b.created_at) - instante(a.created_at)
-        )
-      })
-      // Simulação nova chega sem o nome do lead; busca de novo para completar.
-      if (nova && !leadId) queryClient.invalidateQueries({ queryKey: fiKeys.simulacoes(leadId) })
-    })
+    const recarregarLista = () => queryClient.invalidateQueries({ queryKey: fiKeys.simulacoes(leadId) })
+    return escutarSimulacoes(
+      leadId,
+      (simulacao) => {
+        let nova = false
+        queryClient.setQueryData<FiSimulacao[]>(fiKeys.simulacoes(leadId), (atuais = []) => {
+          const anterior = atuais.find((s) => s.id === simulacao.id)
+          nova = !anterior
+          const mesclada = { ...simulacao, leads: anterior?.leads ?? simulacao.leads }
+          return [mesclada, ...atuais.filter((s) => s.id !== simulacao.id)].sort(
+            (a, b) => instante(b.created_at) - instante(a.created_at)
+          )
+        })
+        // Simulação nova chega sem o nome do lead; busca de novo para completar.
+        if (nova && !leadId) recarregarLista()
+      },
+      // O lote recém-criado e o cache de 30 s da lista ficam de fora dos eventos; a lista vem de novo.
+      recarregarLista
+    )
   }, [enabled, leadId, queryClient])
 
   const lotes = useMemo(() => agruparPorLote(query.data ?? []), [query.data])

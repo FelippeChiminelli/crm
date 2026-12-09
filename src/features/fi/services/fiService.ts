@@ -88,27 +88,48 @@ export async function statusDoLote(
   return { lead: linhas[0]?.leads?.name ?? null, simulacoes: linhas }
 }
 
-export async function obterLead(leadId: string): Promise<{ id: string; name: string; phone: string | null } | null> {
-  const { data, error } = await supabase.from('leads').select('id, name, phone').eq('id', leadId).maybeSingle()
+export interface LeadDaSimulacao {
+  id: string
+  name: string
+  phone: string | null
+  cpf: string | null
+  data_nascimento: string | null
+}
+
+// CPF e nascimento são gravados no lead pela fi_solicitar_simulacoes.
+const COLUNAS_LEAD = 'id, name, phone, cpf, data_nascimento'
+
+export async function obterLead(leadId: string): Promise<LeadDaSimulacao | null> {
+  const { data, error } = await supabase.from('leads').select(COLUNAS_LEAD).eq('id', leadId).maybeSingle()
   falhou(error)
   return data
 }
 
-export async function buscarLeads(termo: string): Promise<{ id: string; name: string; phone: string | null }[]> {
+export async function buscarLeads(termo: string): Promise<LeadDaSimulacao[]> {
   const limpo = termo.replace(/[,()%]/g, ' ').trim()
   if (limpo.length < 2) return []
+  // Telefones ficam gravados só com dígitos; "(47) 9999-8888" ou "8888" viram busca pelos números.
+  const digitos = limpo.replace(/\D/g, '')
+  const ehTelefone = digitos.length >= 2 && !/[a-zA-ZÀ-ú]/.test(limpo)
   const { data, error } = await supabase
     .from('leads')
-    .select('id, name, phone')
-    .or(`name.ilike.%${limpo}%,phone.ilike.%${limpo}%`)
+    .select(COLUNAS_LEAD)
+    .or(ehTelefone ? `phone.ilike.%${digitos}%` : `name.ilike.%${limpo}%,phone.ilike.%${limpo}%`)
     .order('created_at', { ascending: false })
     .limit(8)
   falhou(error)
   return data ?? []
 }
 
-/** Avisa a cada simulação criada ou atualizada pelo robô. Devolve a função que encerra a escuta. */
-export function escutarSimulacoes(leadId: string | undefined, aoMudar: (simulacao: FiSimulacao) => void): () => void {
+/**
+ * Avisa a cada simulação criada ou atualizada pelo robô. Devolve a função que encerra a escuta.
+ * `aoConectar` roda a cada (re)conexão: o que mudou antes dela não chega como evento.
+ */
+export function escutarSimulacoes(
+  leadId: string | undefined,
+  aoMudar: (simulacao: FiSimulacao) => void,
+  aoConectar?: () => void
+): () => void {
   const canal = supabase
     // Sufixo único: a mesma tela pode estar aberta em dois lugares (página do F&I e painel do lead).
     .channel(`fi-simulacoes-${leadId ?? 'todas'}-${crypto.randomUUID()}`)
@@ -124,7 +145,9 @@ export function escutarSimulacoes(leadId: string | undefined, aoMudar: (simulaca
         if (payload.new && 'id' in payload.new) aoMudar(payload.new as FiSimulacao)
       }
     )
-    .subscribe()
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') aoConectar?.()
+    })
   return () => {
     supabase.removeChannel(canal)
   }

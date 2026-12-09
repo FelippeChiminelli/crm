@@ -37,7 +37,7 @@ export async function getVehicles(
     // Aplicar filtros
     if (filters?.search) {
       query = query.or(
-        `titulo_veiculo.ilike.%${filters.search}%,marca_veiculo.ilike.%${filters.search}%,modelo_veiculo.ilike.%${filters.search}%`
+        `titulo_veiculo.ilike.%${filters.search}%,marca_veiculo.ilike.%${filters.search}%,modelo_veiculo.ilike.%${filters.search}%,plate_veiculo.ilike.%${filters.search}%`
       )
     }
 

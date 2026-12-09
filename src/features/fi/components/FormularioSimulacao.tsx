@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { BuildingLibraryIcon, IdentificationIcon, PlayIcon } from '@heroicons/react/24/outline'
 import { crmValidation } from '../../../utils/validation'
 import { useToastContext } from '../../../contexts/ToastContext'
+import { useAuthContext } from '../../../contexts/AuthContext'
 import { solicitarSimulacoes } from '../services/fiService'
 import type { FiBanco, FiCredencial, Negociacao } from '../types'
 import { mascararCpf, mascararPlaca } from '../utils/formatacao'
 import { CampoMoeda } from './CampoMoeda'
+import { EscolherVeiculoEstoque } from './EscolherVeiculoEstoque'
 import { IconeCarro } from './layout/IconeCarro'
 import { Bloco, classeCampo, classeRotulo, Dicas } from './layout/Pagina'
 import { podeSimular } from '../utils/credencial'
@@ -32,10 +34,13 @@ const DICAS = [
 
 export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, credencialDo, onSolicitada }: FormularioSimulacaoProps) {
   const { showError } = useToastContext()
+  const empresaId = useAuthContext().profile?.empresa_id
+  const [estoqueAberto, setEstoqueAberto] = useState(false)
   const n = negociacaoInicial
   const [lead, setLead] = useState<LeadEscolhido | null>(leadInicial)
-  const [cpf, setCpf] = useState(mascararCpf(n?.cpf ?? ''))
-  const [nascimento, setNascimento] = useState(n?.data_nascimento ?? '')
+  // O lead guarda o último CPF e nascimento usados; a negociação repetida pode ser de um lote antigo.
+  const [cpf, setCpf] = useState(mascararCpf(leadInicial?.cpf || n?.cpf || ''))
+  const [nascimento, setNascimento] = useState(leadInicial?.data_nascimento || n?.data_nascimento || '')
   const [placa, setPlaca] = useState(n?.placa ?? '')
   const [valor, setValor] = useState<number | null>(n ? Number(n.valor_veiculo) : null)
   const [entrada, setEntrada] = useState<number | null>(n?.entrada ? Number(n.entrada) : null)
@@ -45,6 +50,12 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
   const [enviando, setEnviando] = useState(false)
   const liberados = bancos.filter((b) => podeSimular(credencialDo(b.codigo))).map((b) => b.codigo)
   const todosMarcados = liberados.length > 0 && liberados.every((c) => escolhidos.includes(c))
+
+  const escolherLead = (escolhido: LeadEscolhido | null) => {
+    setLead(escolhido)
+    if (escolhido?.cpf) setCpf(mascararCpf(escolhido.cpf))
+    if (escolhido?.data_nascimento) setNascimento(escolhido.data_nascimento)
+  }
 
   const enviar = async () => {
     const telefone = (lead?.phone ?? '').replace(/\D/g, '')
@@ -77,7 +88,7 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label htmlFor="fi-lead" className={classeRotulo}>Lead <span className="text-red-500">*</span></label>
-              <SeletorLead lead={lead} onChange={setLead} inputClass={classeCampo} />
+              <SeletorLead lead={lead} onChange={escolherLead} inputClass={classeCampo} />
             </div>
             <div>
               <label htmlFor="fi-cpf" className={classeRotulo}>CPF <span className="text-red-500">*</span></label>
@@ -94,7 +105,20 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="fi-placa" className={classeRotulo}>Placa do carro <span className="text-red-500">*</span></label>
-              <input id="fi-placa" className={classeCampo} value={placa} onChange={(e) => setPlaca(mascararPlaca(e.target.value))} placeholder="ABC1D23" />
+              <div className="flex gap-2">
+                <input id="fi-placa" className={classeCampo} value={placa} onChange={(e) => setPlaca(mascararPlaca(e.target.value))} placeholder="ABC1D23" />
+                {empresaId && (
+                  <button
+                    type="button"
+                    onClick={() => setEstoqueAberto(true)}
+                    title="Escolher do estoque"
+                    aria-label="Escolher veículo do estoque"
+                    className="flex flex-shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 text-gray-500 hover:border-primary-500 hover:text-primary-600"
+                  >
+                    <IconeCarro className="h-4 w-6" />
+                  </button>
+                )}
+              </div>
             </div>
             <div>
               <label htmlFor="fi-valor" className={classeRotulo}>Valor do veículo <span className="text-red-500">*</span></label>
@@ -147,6 +171,19 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
         </button>
         <Dicas itens={DICAS} />
       </div>
+
+      {estoqueAberto && empresaId && (
+        <EscolherVeiculoEstoque
+          empresaId={empresaId}
+          onClose={() => setEstoqueAberto(false)}
+          onEscolher={(escolha) => {
+            setPlaca(mascararPlaca(escolha.placa))
+            if (escolha.valor) setValor(escolha.valor)
+            setEstoqueAberto(false)
+            if (!escolha.placa) showError('Veículo sem placa', 'Este veículo não tem placa no estoque. Digite a placa.')
+          }}
+        />
+      )}
     </div>
   )
 }

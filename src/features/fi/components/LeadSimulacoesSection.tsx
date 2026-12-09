@@ -6,6 +6,7 @@ import { useIsLojaVeiculo } from '../../../hooks/useIsLojaVeiculo'
 import { SectionCard } from '../../../components/leads/detail-modal/SectionCard'
 import { useFiBancos } from '../hooks/useFiBancos'
 import { useSimulacoes } from '../hooks/useSimulacoes'
+import { estadoNovaSimulacao } from '../utils/novaSimulacao'
 import { LinhaLote } from './LinhaLote'
 import { SimulandoBancosModal } from './SimulandoBancosModal'
 
@@ -29,7 +30,7 @@ export function LeadSimulacoesSection({ leadId, readOnly }: LeadSimulacoesSectio
 
   const acoes = !readOnly && bancos.length > 0 && (
     <button
-      onClick={() => navigate(`/fi/simulacao?lead=${leadId}`)}
+      onClick={() => navigate(`/fi/simulacao?lead=${leadId}`, { state: estadoNovaSimulacao(lotes[0]) })}
       className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-primary-500 text-white hover:bg-primary-600"
     >
       <PlusIcon className="w-3.5 h-3.5" />
