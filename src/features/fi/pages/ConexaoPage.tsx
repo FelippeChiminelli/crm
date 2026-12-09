@@ -9,14 +9,14 @@ import { desconectarDispositivo } from '../services/agenteService'
 import { BaixarAgente } from '../components/agente/BaixarAgente'
 import { StatusAgente } from '../components/agente/StatusAgente'
 import { Bloco, Cabecalho, Dicas, FaixaDestaque } from '../components/layout/Pagina'
-import { PASSOS_INSTALACAO } from '../utils/agente'
-
+import { PASSOS_INSTALACAO, PLATAFORMAS_AGENTE, sistemaDoNavegador, type SistemaAgente } from '../utils/agente'
 
 export default function ConexaoPage() {
   const { user } = useAuthContext()
   const { showError, showSuccess } = useToastContext()
   const { dispositivo, estado, loading, recarregar } = useAgente(user?.id)
   const [confirmarDesconexao, setConfirmarDesconexao] = useState(false)
+  const [sistema, setSistema] = useState<SistemaAgente>(sistemaDoNavegador)
 
   const desconectar = async () => {
     setConfirmarDesconexao(false)
@@ -58,10 +58,10 @@ export default function ConexaoPage() {
       </Bloco>
 
       <Bloco icone={ArrowDownTrayIcon} titulo="Instalador do Aucta Agente" descricao="Baixe no computador da loja que vai ficar conectado.">
-        <BaixarAgente substituiAtual={!!dispositivo} />
+        <BaixarAgente sistema={sistema} onSistemaChange={setSistema} substituiAtual={!!dispositivo} />
       </Bloco>
 
-      <Dicas titulo="Como instalar" itens={PASSOS_INSTALACAO} />
+      <Dicas titulo={`Como instalar no ${PLATAFORMAS_AGENTE[sistema].nome}`} itens={PASSOS_INSTALACAO[sistema]} />
 
       <ConfirmDialog
         isOpen={confirmarDesconexao}
