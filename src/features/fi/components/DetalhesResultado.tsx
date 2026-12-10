@@ -10,6 +10,7 @@ export function DetalhesResultado({ resultado }: { resultado: ResultadoSimulacao
         <Item rotulo="CET" valor={`${percentual(resultado.cet_mensal)} a.m. · ${percentual(resultado.cet_anual)} a.a.`} />
         <Item rotulo="1º vencimento" valor={resultado.primeiro_vencimento ?? '—'} />
         <Item rotulo="Tabela" valor={resultado.tabela_comercial ?? '—'} />
+        <Item rotulo="Retorno" valor={resultado.retorno ?? '—'} />
       </dl>
 
       {resultado.seguros.length > 0 && (

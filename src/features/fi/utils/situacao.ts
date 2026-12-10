@@ -57,7 +57,7 @@ export function resultadoDe(simulacao: FiSimulacao): ResultadoSimulacao | null {
 export function temDetalhes(r: ResultadoSimulacao): boolean {
   return Boolean(
     r.taxa_mensal || r.taxa_anual || r.cet_mensal || r.cet_anual || r.primeiro_vencimento ||
-      r.tabela_comercial || r.seguros.length || r.tarifas.length
+      r.tabela_comercial || r.retorno || r.seguros.length || r.tarifas.length
   )
 }
 
