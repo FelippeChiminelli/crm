@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
-import { BoltIcon, ComputerDesktopIcon, HomeIcon, KeyIcon, UserGroupIcon } from '@heroicons/react/24/outline'
+import { BoltIcon, ChartBarIcon, ComputerDesktopIcon, HomeIcon, KeyIcon, UserGroupIcon } from '@heroicons/react/24/outline'
 import { MainLayout } from '../../components/layout/MainLayout'
 import { AlertaAgente } from './components/agente/AlertaAgente'
 
 const SUBMENU = [
   { para: '/fi', rotulo: 'Início', icone: HomeIcon, exato: true },
-  { para: '/fi/simulacao', rotulo: 'Simulação Rápida', icone: BoltIcon },
+  { para: '/fi/simulacao', rotulo: 'Simulação', icone: BoltIcon },
   { para: '/fi/clientes', rotulo: 'Clientes', icone: UserGroupIcon },
+  { para: '/fi/analise', rotulo: 'Análise', icone: ChartBarIcon },
   { para: '/fi/credenciais', rotulo: 'Credenciais dos bancos', icone: KeyIcon },
   { para: '/fi/conexao', rotulo: 'Conexão do computador', icone: ComputerDesktopIcon }
 ]

@@ -11,6 +11,7 @@ import { TasksView } from '../components/analytics/views/TasksView'
 import { StockView } from '../components/analytics/views/StockView'
 import { CustomView } from '../components/analytics/views/CustomView'
 import { MetaAdsView } from '../components/analytics/views/MetaAdsView'
+import { FiAnaliseView } from '../components/analytics/views/FiAnaliseView'
 import { useAnalyticsData } from '../components/analytics/hooks/useAnalyticsData'
 import { useAnalyticsFilters } from '../components/analytics/hooks/useAnalyticsFilters'
 import { FiltersModal } from '../components/analytics/layout/FiltersModal'
@@ -269,6 +270,8 @@ export default function AnalyticsPage() {
             onOpenFilters={() => setShowFiltersModal(true)}
           />
         )}
+
+        {activeView === 'fi' && <FiAnaliseView onOpenMobileMenu={() => setIsMobileSidebarOpen(true)} />}
 
         {activeView === 'custom' && (
           <div className="flex-1 overflow-auto bg-gray-50 p-4 lg:p-6">

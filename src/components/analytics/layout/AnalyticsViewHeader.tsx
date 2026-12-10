@@ -6,7 +6,7 @@ interface AnalyticsViewHeaderProps {
   period?: string
   activeFiltersCount?: number
   onOpenMobileMenu?: () => void
-  onOpenFilters: () => void
+  onOpenFilters?: () => void
 }
 
 export function AnalyticsViewHeader({
@@ -37,7 +37,7 @@ export function AnalyticsViewHeader({
             </div>
           </div>
 
-          <button
+          {onOpenFilters && <button
             onClick={onOpenFilters}
             className="flex items-center gap-1 lg:gap-2 px-2 lg:px-4 py-1.5 lg:py-2 bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-lg transition-colors font-medium text-xs lg:text-sm flex-shrink-0"
           >
@@ -48,7 +48,7 @@ export function AnalyticsViewHeader({
                 {activeFiltersCount}
               </span>
             )}
-          </button>
+          </button>}
         </div>
       </div>
     </div>

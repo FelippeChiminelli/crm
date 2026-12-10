@@ -11,11 +11,13 @@ import {
   Squares2X2Icon,
   BanknotesIcon,
   ArchiveBoxIcon,
-  MegaphoneIcon
+  MegaphoneIcon,
+  CreditCardIcon
 } from '@heroicons/react/24/outline'
 import { useStockAnalyticsVisibility } from '../hooks/useStockAnalyticsVisibility'
+import { useAuthContext } from '../../../contexts/AuthContext'
 
-export type AnalyticsView = 'overview' | 'pipeline' | 'funnel' | 'sales' | 'losses' | 'chat' | 'meta_ads' | 'tasks' | 'stock' | 'custom'
+export type AnalyticsView = 'overview' | 'pipeline' | 'funnel' | 'sales' | 'losses' | 'chat' | 'meta_ads' | 'tasks' | 'stock' | 'fi' | 'custom'
 
 interface AnalyticsSidebarProps {
   activeView: AnalyticsView
@@ -109,6 +111,14 @@ const menuItems: MenuItem[] = [
     bgColor: 'bg-amber-50',
     hoverColor: 'hover:bg-amber-50'
   },
+  {
+    id: 'fi',
+    label: 'F&I',
+    icon: CreditCardIcon,
+    color: 'text-primary-600',
+    bgColor: 'bg-primary-50',
+    hoverColor: 'hover:bg-primary-50'
+  },
   { 
     id: 'custom', 
     label: 'Personalizado', 
@@ -129,7 +139,10 @@ export function AnalyticsSidebar({
   onOpenInvestments
 }: AnalyticsSidebarProps) {
   const { isStockTabVisible } = useStockAnalyticsVisibility()
-  const visibleMenuItems = menuItems.filter(item => item.id !== 'stock' || isStockTabVisible)
+  const { moduloFi } = useAuthContext()
+  const visibleMenuItems = menuItems.filter(item =>
+    (item.id !== 'stock' || isStockTabVisible) && (item.id !== 'fi' || moduloFi)
+  )
 
   return (
     <aside 
