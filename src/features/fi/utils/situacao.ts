@@ -6,7 +6,7 @@ export interface Selo {
 }
 
 const SELO_ERRO: Record<TipoErro, Selo> = {
-  credencial: { rotulo: 'Dados inválidos', classe: 'bg-red-100 text-red-700' },
+  credencial: { rotulo: 'Senha recusada', classe: 'bg-red-100 text-red-700' },
   fora_do_horario: { rotulo: 'Fora do horário', classe: 'bg-amber-100 text-amber-800' },
   portal: { rotulo: 'Banco indisponível', classe: 'bg-gray-200 text-gray-700' },
   dados: { rotulo: 'Não simulado', classe: 'bg-red-100 text-red-700' },
@@ -14,19 +14,21 @@ const SELO_ERRO: Record<TipoErro, Selo> = {
   computador: { rotulo: 'Computador desconectado', classe: 'bg-amber-100 text-amber-800' }
 }
 
-/** Título e orientação que envolvem a mensagem literal do banco na caixa de erro. */
-export const ORIENTACAO_ERRO: Record<TipoErro, { titulo: string; orientacao: string }> = {
+/** Título e orientação que envolvem a mensagem literal do banco na caixa de erro.
+ *  `somenteTitulo`: o título já diz tudo; a mensagem técnica do robô não aparece para o vendedor.
+ *  Os tipos com `somenteTitulo` precisam acompanhar TIPOS_SO_TITULO em api_fi/app/simulacoes/mensagens.py. */
+export const ORIENTACAO_ERRO: Record<TipoErro, { titulo: string; orientacao?: string; somenteTitulo?: boolean }> = {
   credencial: {
-    titulo: 'Dados inválidos: confira suas credenciais do banco.',
-    orientacao: 'Corrija usuário e senha em Meu Perfil › Credenciais dos bancos e simule de novo.'
+    titulo: 'Login ou senha recusados pelo banco (ou não cadastrados). Atualize em F&I › Credenciais dos bancos e faça novamente essa simulação.',
+    somenteTitulo: true
   },
   fora_do_horario: {
     titulo: 'O banco não está atendendo agora.',
     orientacao: 'Tente novamente dentro do horário de atendimento do banco.'
   },
   portal: {
-    titulo: 'O portal do banco não respondeu.',
-    orientacao: 'Pode ser instabilidade do banco. Aguarde alguns minutos e simule de novo.'
+    titulo: 'O banco não respondeu a tempo. Aguarde alguns minutos e faça novamente essa simulação.',
+    somenteTitulo: true
   },
   dados: {
     titulo: 'O banco não aceitou os dados da simulação.',
@@ -37,8 +39,8 @@ export const ORIENTACAO_ERRO: Record<TipoErro, { titulo: string; orientacao: str
     orientacao: 'Simule de novo. Se o erro continuar, avise o suporte do Aucta.'
   },
   computador: {
-    titulo: 'O computador da loja não está conectado.',
-    orientacao: 'Os bancos só aceitam simulações pela internet da loja. Ligue o computador com o Aucta Agente ou instale-o em F&I › Conexão do computador.'
+    titulo: 'Computador não conectado ao Aucta Agente, confirme a conexão e faça novamente essa simulação.',
+    somenteTitulo: true
   }
 }
 
