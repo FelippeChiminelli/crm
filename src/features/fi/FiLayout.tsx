@@ -7,10 +7,10 @@ import { AlertaAgente } from './components/agente/AlertaAgente'
 const SUBMENU = [
   { para: '/fi', rotulo: 'Início', icone: HomeIcon, exato: true },
   { para: '/fi/simulacao', rotulo: 'Simulação', icone: BoltIcon },
-  { para: '/fi/clientes', rotulo: 'Clientes', icone: UserGroupIcon },
+  { para: '/fi/clientes', rotulo: 'Leads', icone: UserGroupIcon },
   { para: '/fi/analise', rotulo: 'Análise', icone: ChartBarIcon },
   { para: '/fi/credenciais', rotulo: 'Credenciais dos bancos', icone: KeyIcon },
-  { para: '/fi/conexao', rotulo: 'Conexão do computador', icone: ComputerDesktopIcon }
+  { para: '/fi/conexao', rotulo: 'Conexão Aucta Agente', icone: ComputerDesktopIcon }
 ]
 
 /** Layout do F&I: menu principal do CRM e, ao lado, o submenu do módulo. `largo` usa a largura da tela toda. */
