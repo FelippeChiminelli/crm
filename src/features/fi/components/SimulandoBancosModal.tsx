@@ -6,8 +6,8 @@ import { useToastContext } from '../../../contexts/ToastContext'
 import { useAgora } from '../hooks/useAgora'
 import type { LoteSimulacao } from '../hooks/useSimulacoes'
 import { cancelarSimulacao } from '../services/fiService'
-import type { FiSimulacao } from '../types'
 import { cronometro } from '../utils/formatacao'
+import { ordenarResultados } from '../utils/comparativo'
 import { marcarLoteAberto } from '../utils/lotesAbertos'
 import { emAndamento } from '../utils/situacao'
 import { CardBanco } from './CardBanco'
@@ -66,7 +66,7 @@ export function SimulandoBancosModal({ lote, nomeBanco, onClose }: SimulandoBanc
         </div>
 
         <div className="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {ordenarPorChegada(lote.simulacoes).map((s) => (
+          {ordenarResultados(lote.simulacoes).map((s) => (
             <CardBanco key={s.id} simulacao={s} nomeBanco={nomeBanco(s.banco)} />
           ))}
         </div>
@@ -101,10 +101,4 @@ export function SimulandoBancosModal({ lote, nomeBanco, onClose }: SimulandoBanc
     </div>,
     document.body
   )
-}
-
-/** Bancos que já responderam primeiro, na ordem em que chegaram; os que ainda simulam vão para o fim. */
-function ordenarPorChegada(simulacoes: FiSimulacao[]): FiSimulacao[] {
-  const chegada = (s: FiSimulacao) => (emAndamento(s) || !s.concluido_em ? Infinity : instante(s.concluido_em))
-  return [...simulacoes].sort((a, b) => chegada(a) - chegada(b) || a.banco.localeCompare(b.banco))
 }
