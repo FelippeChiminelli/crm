@@ -38,8 +38,9 @@ const BANCOS: Record<string, BancoVisual> = {
     ]
   },
   '393': {
-    cor: '#001e50',
+    cor: '#0a1f46',
     sigla: 'VW',
+    logo: '/bancos/393.png',
     camposExtras: [{ chave: 'codigo_vendedor', rotulo: 'Código do vendedor', placeholder: 'Só números', somenteNumeros: true }]
   }
 }
