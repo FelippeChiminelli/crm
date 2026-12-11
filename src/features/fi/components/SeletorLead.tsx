@@ -10,6 +10,7 @@ export interface LeadEscolhido {
   phone?: string | null
   cpf?: string | null
   data_nascimento?: string | null
+  email?: string | null
 }
 
 interface SeletorLeadProps {

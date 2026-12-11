@@ -7,6 +7,8 @@ import { solicitarSimulacoes } from '../services/fiService'
 import type { FiBanco, FiCredencial, Negociacao } from '../types'
 import { mascararCpf, mascararPlaca } from '../utils/formatacao'
 import { CampoMoeda } from './CampoMoeda'
+import { CamposCarbank } from './CamposCarbank'
+import { CODIGO_CARBANK, negociacaoCarbank, validarCarbank, type DadosCarbank } from '../utils/carbank'
 import { EscolherVeiculoEstoque } from './EscolherVeiculoEstoque'
 import { IconeCarro } from './layout/IconeCarro'
 import { Bloco, classeCampo, classeRotulo, Dicas } from './layout/Pagina'
@@ -47,6 +49,11 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
   const [uf, setUf] = useState(n?.uf_licenciamento ?? 'SC')
   const [observacoes, setObservacoes] = useState(n?.observacoes ?? '')
   const [escolhidos, setEscolhidos] = useState<string[]>([])
+  const [carbank, setCarbank] = useState<DadosCarbank>({
+    email: leadInicial?.email || n?.email || '',
+    quilometragem: n?.quilometragem ?? ''
+  })
+  const comCarbank = escolhidos.includes(CODIGO_CARBANK)
   const [enviando, setEnviando] = useState(false)
   const liberados = bancos.filter((b) => podeSimular(credencialDo(b.codigo))).map((b) => b.codigo)
   const todosMarcados = liberados.length > 0 && liberados.every((c) => escolhidos.includes(c))
@@ -55,11 +62,14 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
     setLead(escolhido)
     if (escolhido?.cpf) setCpf(mascararCpf(escolhido.cpf))
     if (escolhido?.data_nascimento) setNascimento(escolhido.data_nascimento)
+    if (escolhido?.email) setCarbank((atual) => ({ ...atual, email: escolhido.email! }))
   }
 
   const enviar = async () => {
     const telefone = (lead?.phone ?? '').replace(/\D/g, '')
-    const problema = lead ? validar(cpf, nascimento, placa, valor, entrada, escolhidos, telefone) : 'Escolha o lead.'
+    const problema = lead
+      ? validar(cpf, nascimento, placa, valor, entrada, escolhidos, telefone) || (comCarbank ? validarCarbank(carbank, telefone) : null)
+      : 'Escolha o lead.'
     if (problema) return showError('Confira os dados', problema)
     const negociacao: Negociacao = {
       cpf: cpf.replace(/\D/g, ''),
@@ -69,7 +79,8 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
       entrada: entrada ? entrada.toFixed(2) : null,
       uf_licenciamento: uf,
       telefone: telefone || null,
-      observacoes: observacoes.trim() || null
+      observacoes: observacoes.trim() || null,
+      ...(comCarbank ? negociacaoCarbank(carbank, lead!.name) : {})
     }
     setEnviando(true)
     try {
@@ -140,6 +151,8 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
             <textarea id="fi-obs" rows={2} className={classeCampo} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} placeholder="Informações da negociação..." />
           </div>
         </Bloco>
+
+        {comCarbank && <CamposCarbank dados={carbank} onChange={setCarbank} />}
       </div>
 
       <div className="space-y-4 lg:sticky lg:top-0">

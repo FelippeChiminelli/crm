@@ -68,6 +68,10 @@ export interface Negociacao {
   telefone?: string | null
   versao?: string | null
   observacoes?: string | null
+  // Só com o Carbank na simulação.
+  nome?: string | null
+  email?: string | null
+  quilometragem?: string | null
 }
 
 export interface FiSimulacao {

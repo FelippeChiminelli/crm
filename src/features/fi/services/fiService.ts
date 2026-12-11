@@ -94,10 +94,11 @@ export interface LeadDaSimulacao {
   phone: string | null
   cpf: string | null
   data_nascimento: string | null
+  email: string | null
 }
 
 // CPF e nascimento são gravados no lead pela fi_solicitar_simulacoes.
-const COLUNAS_LEAD = 'id, name, phone, cpf, data_nascimento'
+const COLUNAS_LEAD = 'id, name, phone, cpf, data_nascimento, email'
 
 export async function obterLead(leadId: string): Promise<LeadDaSimulacao | null> {
   const { data, error } = await supabase.from('leads').select(COLUNAS_LEAD).eq('id', leadId).maybeSingle()
