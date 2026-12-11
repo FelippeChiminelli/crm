@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { MagnifyingGlassIcon, UserGroupIcon, UserIcon } from '@heroicons/react/24/outline'
+import { MagnifyingGlassIcon, UserGroupIcon } from '@heroicons/react/24/outline'
+import { LeadDetailModal } from '../../../components/leads/LeadDetailModal'
 import { FiLayout } from '../FiLayout'
 import { useSimulacoes } from '../hooks/useSimulacoes'
-import { clientesDosLotes, seloDoLote, situacaoDoLote, type SituacaoCliente } from '../utils/clientes'
-import { mascararCpf } from '../utils/formatacao'
+import { useDetalheLead } from '../hooks/useDetalheLead'
+import { clientesDosLotes, situacaoDoLote, type SituacaoCliente } from '../utils/clientes'
 import { FiltroSituacao } from '../components/FiltroSituacao'
+import { ItemCliente } from '../components/ItemCliente'
 import { Bloco, Cabecalho, classeCampo, FaixaDestaque } from '../components/layout/Pagina'
 
 export default function ClientesPage() {
@@ -13,6 +14,7 @@ export default function ClientesPage() {
   const [busca, setBusca] = useState('')
   const [situacao, setSituacao] = useState<SituacaoCliente | null>(null)
   const clientes = useMemo(() => clientesDosLotes(lotes), [lotes])
+  const detalhe = useDetalheLead()
 
   const encontrados = useMemo(() => {
     const termo = busca.trim().toLowerCase()
@@ -56,31 +58,14 @@ export default function ClientesPage() {
           </p>
         ) : (
           <ul className="space-y-2.5">
-            {visiveis.map((c) => {
-              const selo = seloDoLote(c.ultimoLote)
-              return (
-                <li key={c.leadId}>
-                  <Link
-                    to={`/fi/clientes/${c.leadId}`}
-                    className="flex items-center gap-3 rounded-xl border border-gray-200 border-l-4 border-l-primary-500 bg-white px-4 py-3 hover:bg-gray-50"
-                  >
-                    <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary-50">
-                      <UserIcon className="h-5 w-5 text-primary-500" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold text-gray-900">{c.nome}</p>
-                      <p className="truncate text-xs text-gray-500">
-                        CPF {mascararCpf(c.cpf)} · {c.placa} · {c.totalLotes} {c.totalLotes === 1 ? 'simulação' : 'simulações'}
-                      </p>
-                    </div>
-                    <span className={`flex-shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${selo.classe}`}>{selo.rotulo}</span>
-                  </Link>
-                </li>
-              )
-            })}
+            {visiveis.map((c) => (
+              <ItemCliente key={c.leadId} cliente={c} onVerLead={detalhe.abrir} />
+            ))}
           </ul>
         )}
       </Bloco>
+
+      <LeadDetailModal lead={detalhe.lead} isOpen={detalhe.lead !== null} onClose={detalhe.fechar} onLeadUpdate={detalhe.atualizar} />
     </FiLayout>
   )
 }
