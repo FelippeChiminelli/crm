@@ -83,8 +83,9 @@ export interface FiSimulacao {
   banco: string
   status: StatusSimulacao
   entrada: { negociacao: Negociacao }
-  // Em 'aguardando_versao' o robô devolve só as versões do veículo para o vendedor escolher.
-  resultado: ResultadoSimulacao | { opcoes_versao: string[] } | null
+  // Em 'aguardando_versao' o robô devolve só as versões do veículo para o vendedor escolher;
+  // em 'aguardando_codigo', o aviso do pedido do código de acesso (ex.: código anterior recusado).
+  resultado: ResultadoSimulacao | { opcoes_versao: string[] } | { aviso_codigo: string | null } | null
   erro: string | null
   erro_tipo: TipoErro | null
   iniciado_em: string | null

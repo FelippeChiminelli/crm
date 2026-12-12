@@ -39,14 +39,14 @@ export function linhasComparativo(aprovadas: Aprovada[]): LinhaComparativo[] {
 
 function peso(simulacao: FiSimulacao): number {
   const resultado = resultadoDe(simulacao)
-  if (simulacao.status === 'aguardando_versao') return 0
+  if (simulacao.status === 'aguardando_versao' || simulacao.status === 'aguardando_codigo') return 0
   if (resultado?.status === 'aprovado') return 1
   if (resultado?.status === 'reprovado') return 2
   if (emAndamento(simulacao)) return 3
   return 4
 }
 
-/** Versão a escolher no topo; depois aprovados (menor parcela antes), reprovados,
+/** Versão a escolher ou código a informar no topo; depois aprovados (menor parcela antes), reprovados,
  * os que ainda simulam e, por último, erros e cancelados. */
 export function ordenarResultados(simulacoes: FiSimulacao[]): FiSimulacao[] {
   const posicao = new Map(aprovadasPorParcela(simulacoes).map((a, i) => [a.simulacao.id, i]))

@@ -44,7 +44,8 @@ export const ORIENTACAO_ERRO: Record<TipoErro, { titulo: string; orientacao?: st
   }
 }
 
-export const EM_ANDAMENTO = new Set(['pendente', 'processando'])
+// 'aguardando_codigo' segue em andamento: o robô está no login do banco esperando o vendedor.
+export const EM_ANDAMENTO = new Set(['pendente', 'processando', 'aguardando_codigo'])
 
 export function emAndamento(simulacao: FiSimulacao): boolean {
   return EM_ANDAMENTO.has(simulacao.status)
@@ -68,7 +69,13 @@ export function opcoesVersaoDe(simulacao: FiSimulacao): string[] {
   return r && 'opcoes_versao' in r ? r.opcoes_versao : []
 }
 
+export function avisoCodigoDe(simulacao: FiSimulacao): string | null {
+  const r = simulacao.resultado
+  return r && 'aviso_codigo' in r ? r.aviso_codigo : null
+}
+
 export function seloDe(simulacao: FiSimulacao): Selo {
+  if (simulacao.status === 'aguardando_codigo') return { rotulo: 'Informe o código', classe: 'bg-amber-100 text-amber-800' }
   if (emAndamento(simulacao)) return { rotulo: 'Simulando...', classe: 'bg-blue-100 text-blue-700' }
   if (simulacao.status === 'aguardando_versao') return { rotulo: 'Escolha a versão', classe: 'bg-amber-100 text-amber-800' }
   if (simulacao.status === 'cancelada') return { rotulo: 'Cancelada', classe: 'bg-gray-100 text-gray-600' }

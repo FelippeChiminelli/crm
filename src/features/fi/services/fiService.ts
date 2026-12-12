@@ -60,6 +60,11 @@ export async function escolherVersao(simulacaoId: string, versao: string): Promi
   falhou(error)
 }
 
+export async function enviarCodigo(simulacaoId: string, codigo: string): Promise<void> {
+  const { error } = await supabase.rpc('fi_enviar_codigo_verificacao', { p_simulacao_id: simulacaoId, p_codigo: codigo })
+  falhou(error)
+}
+
 export async function cancelarSimulacao(simulacaoId: string): Promise<void> {
   const { error } = await supabase.rpc('fi_cancelar_simulacao', { p_simulacao_id: simulacaoId })
   falhou(error)

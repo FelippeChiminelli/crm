@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { ArrowPathIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 import type { FiSimulacao, ResultadoSimulacao } from '../types'
 import { cronometro, moeda } from '../utils/formatacao'
-import { emAndamento, opcoesVersaoDe, resultadoDe, seloDe, temDetalhes } from '../utils/situacao'
+import { avisoCodigoDe, emAndamento, opcoesVersaoDe, resultadoDe, seloDe, temDetalhes } from '../utils/situacao'
 import { CaixaErro } from './CaixaErro'
+import { CodigoAcesso } from './CodigoAcesso'
 import { DetalhesResultado } from './DetalhesResultado'
 import { EscolhaVersao } from './EscolhaVersao'
 import { LogoBanco } from './LogoBanco'
@@ -34,7 +35,10 @@ export function CardBanco({ simulacao, nomeBanco }: CardBancoProps) {
       <div className="px-4 py-3 space-y-3">
         <Resumo simulacao={simulacao} resultado={resultado} />
 
-        {emAndamento(simulacao) && (
+        {simulacao.status === 'aguardando_codigo' && (
+          <CodigoAcesso simulacaoId={simulacao.id} nomeBanco={nomeBanco} aviso={avisoCodigoDe(simulacao)} />
+        )}
+        {emAndamento(simulacao) && simulacao.status !== 'aguardando_codigo' && (
           <p className="flex items-center gap-2 text-sm text-blue-700">
             <ArrowPathIcon className="w-4 h-4 animate-spin" />
             {simulacao.status === 'pendente' ? 'Na fila...' : 'Consultando o banco...'}
