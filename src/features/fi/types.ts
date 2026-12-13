@@ -27,7 +27,7 @@ export type StatusSimulacao =
   | 'erro'
   | 'cancelada'
 
-export type TipoErro = 'credencial' | 'fora_do_horario' | 'portal' | 'dados' | 'inesperado' | 'computador'
+export type TipoErro = 'credencial' | 'cadastro' | 'fora_do_horario' | 'portal' | 'dados' | 'inesperado' | 'computador'
 
 export interface OpcaoParcela {
   prazo: number

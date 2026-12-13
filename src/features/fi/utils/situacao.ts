@@ -6,42 +6,55 @@ export interface Selo {
 }
 
 const SELO_ERRO: Record<TipoErro, Selo> = {
-  credencial: { rotulo: 'Senha recusada', classe: 'bg-red-100 text-red-700' },
+  credencial: { rotulo: 'Senha recusada', classe: 'bg-amber-100 text-amber-800' },
+  cadastro: { rotulo: 'Cadastro da loja', classe: 'bg-amber-100 text-amber-800' },
   fora_do_horario: { rotulo: 'Fora do horário', classe: 'bg-amber-100 text-amber-800' },
-  portal: { rotulo: 'Banco indisponível', classe: 'bg-gray-200 text-gray-700' },
+  portal: { rotulo: 'Instabilidade', classe: 'bg-gray-200 text-gray-700' },
   dados: { rotulo: 'Não simulado', classe: 'bg-red-100 text-red-700' },
   inesperado: { rotulo: 'Erro', classe: 'bg-red-100 text-red-700' },
-  computador: { rotulo: 'Computador desconectado', classe: 'bg-amber-100 text-amber-800' }
+  computador: { rotulo: 'Computador desconectado', classe: 'bg-gray-200 text-gray-700' }
 }
 
-/** Título e orientação que envolvem a mensagem literal do banco na caixa de erro.
- *  `somenteTitulo`: o título já diz tudo; a mensagem técnica do robô não aparece para o vendedor.
- *  Os tipos com `somenteTitulo` precisam acompanhar TIPOS_SO_TITULO em api_fi/app/simulacoes/mensagens.py. */
+/** O grupo do erro (dados da simulação, cadastro da loja ou instabilidade) vai no título;
+ *  a mensagem do robô diz o que fazer e o aviso do banco aparece embaixo.
+ *  `somenteTitulo`: o título já diz tudo; a mensagem técnica do robô não aparece para o vendedor. */
 export const ORIENTACAO_ERRO: Record<TipoErro, { titulo: string; orientacao?: string; somenteTitulo?: boolean }> = {
+  dados: {
+    titulo: 'Não simulado por causa dos dados desta simulação (cliente, veículo ou valores).'
+  },
+  cadastro: {
+    titulo: 'Não simulado por causa do cadastro da loja neste banco.',
+    orientacao: 'Quem administra o F&I da loja precisa ajustar; os outros bancos não são afetados.'
+  },
   credencial: {
-    titulo: 'Login ou senha recusados pelo banco (ou não cadastrados). Atualize em F&I › Credenciais dos bancos e faça novamente essa simulação.',
+    titulo: 'Cadastro da loja: login ou senha recusados pelo banco (ou não cadastrados). Atualize em F&I › Credenciais dos bancos e simule de novo.',
+    somenteTitulo: true
+  },
+  portal: {
+    titulo: 'Instabilidade no site do banco ou na internet. Não é problema nos dados nem no cadastro: aguarde alguns minutos e simule de novo.',
+    somenteTitulo: true
+  },
+  computador: {
+    titulo: 'Instabilidade na conexão da loja: o computador da loja não está conectado ao Aucta Agente. Confira se ele está ligado e com internet e simule de novo.',
     somenteTitulo: true
   },
   fora_do_horario: {
     titulo: 'O banco não está atendendo agora.',
-    orientacao: 'Tente novamente dentro do horário de atendimento do banco.'
-  },
-  portal: {
-    titulo: 'O banco não respondeu a tempo. Aguarde alguns minutos e faça novamente essa simulação.',
-    somenteTitulo: true
-  },
-  dados: {
-    titulo: 'O banco não aceitou os dados da simulação.',
-    orientacao: 'Confira CPF, placa, valor e entrada e simule de novo.'
+    orientacao: 'Simule de novo dentro do horário de atendimento do banco.'
   },
   inesperado: {
     titulo: 'Não foi possível concluir a simulação.',
     orientacao: 'Simule de novo. Se o erro continuar, avise o suporte do Aucta.'
-  },
-  computador: {
-    titulo: 'Computador não conectado ao Aucta Agente, confirme a conexão e faça novamente essa simulação.',
-    somenteTitulo: true
   }
+}
+
+const SEPARADOR_AVISO = ' | Tela do banco: '
+
+/** O worker grava "orientação | Tela do banco: aviso" (SEPARADOR_AVISO em api_fi/app/simulacoes/mensagens.py). */
+export function partesDoErro(erro: string | null): { orientacao: string | null; avisoBanco: string | null } {
+  if (!erro) return { orientacao: null, avisoBanco: null }
+  const [orientacao, avisoBanco] = erro.split(SEPARADOR_AVISO)
+  return { orientacao: orientacao || null, avisoBanco: avisoBanco ?? null }
 }
 
 // 'aguardando_codigo' segue em andamento: o robô está no login do banco esperando o vendedor.

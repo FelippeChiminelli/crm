@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeftIcon, ChartBarIcon, PlusIcon } from '@heroicons/react/24/outline'
+import { ArrowLeftIcon, ChartBarIcon, DocumentArrowDownIcon, PlusIcon } from '@heroicons/react/24/outline'
 import { useAuthContext } from '../../../contexts/AuthContext'
 import { FiLayout } from '../FiLayout'
 import { useFiBancos } from '../hooks/useFiBancos'
@@ -8,7 +8,9 @@ import { useSimulacoes } from '../hooks/useSimulacoes'
 import { ordenarResultados } from '../utils/comparativo'
 import { estadoNovaSimulacao } from '../utils/novaSimulacao'
 import { formatarNascimento, mascararCpf } from '../utils/formatacao'
+import { resultadoDe } from '../utils/situacao'
 import { CardBanco } from '../components/CardBanco'
+import { ExportarPdfModal } from '../components/ExportarPdfModal'
 import { QuadroComparativo } from '../components/QuadroComparativo'
 import { ResumoVeiculo } from '../components/ResumoVeiculo'
 import { Bloco, Cabecalho, classeCampo, FaixaDestaque } from '../components/layout/Pagina'
@@ -22,6 +24,7 @@ export default function ClienteResultadosPage() {
   const { nomeBanco } = useFiBancos(user?.id)
   const { lotes, loading } = useSimulacoes(leadId, !!leadId)
   const [loteEscolhido, setLoteEscolhido] = useState<string | null>(null)
+  const [exportando, setExportando] = useState(false)
 
   const lote = lotes.find((l) => l.id === loteEscolhido) ?? lotes[0]
   const primeira = lote?.simulacoes[0]
@@ -40,10 +43,18 @@ export default function ClienteResultadosPage() {
         descricao="Veja o retorno de cada banco para este cliente."
         acoes={
           leadId && (
-            <Link to={`/fi/simulacao?lead=${leadId}`} state={estadoNovaSimulacao(lote)} className="flex items-center gap-1.5 rounded-lg bg-primary-500 px-3 py-2 text-sm font-medium text-white hover:bg-primary-600">
-              <PlusIcon className="h-4 w-4" />
-              Nova simulação
-            </Link>
+            <div className="flex items-center gap-2">
+              {lote?.simulacoes.some((s) => resultadoDe(s)) && (
+                <button onClick={() => setExportando(true)} className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-primary-600 hover:bg-gray-50">
+                  <DocumentArrowDownIcon className="h-4 w-4" />
+                  Exportar PDF
+                </button>
+              )}
+              <Link to={`/fi/simulacao?lead=${leadId}`} state={estadoNovaSimulacao(lote)} className="flex items-center gap-1.5 rounded-lg bg-primary-500 px-3 py-2 text-sm font-medium text-white hover:bg-primary-600">
+                <PlusIcon className="h-4 w-4" />
+                Nova simulação
+              </Link>
+            </div>
           )
         }
       />
@@ -93,6 +104,14 @@ export default function ClienteResultadosPage() {
               ))}
             </div>
           </Bloco>
+          {exportando && (
+            <ExportarPdfModal
+              simulacoes={lote.simulacoes}
+              nomeBanco={nomeBanco}
+              cliente={primeira.leads?.name ?? 'Cliente'}
+              onClose={() => setExportando(false)}
+            />
+          )}
         </>
       )}
     </FiLayout>

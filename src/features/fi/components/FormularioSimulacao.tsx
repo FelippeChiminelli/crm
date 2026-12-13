@@ -6,6 +6,7 @@ import { useAuthContext } from '../../../contexts/AuthContext'
 import { solicitarSimulacoes } from '../services/fiService'
 import type { FiBanco, FiCredencial, Negociacao } from '../types'
 import { mascararCpf, mascararPlaca } from '../utils/formatacao'
+import { CampoEntrada } from './CampoEntrada'
 import { CampoMoeda } from './CampoMoeda'
 import { CamposCarbank } from './CamposCarbank'
 import { CODIGO_CARBANK, negociacaoCarbank, validarCarbank, type DadosCarbank } from '../utils/carbank'
@@ -137,7 +138,7 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
             </div>
             <div>
               <label htmlFor="fi-entrada" className={classeRotulo}>Entrada</label>
-              <CampoMoeda id="fi-entrada" className={classeCampo} valor={entrada} onChange={setEntrada} placeholder="Mínima do banco" />
+              <CampoEntrada entrada={entrada} valorVeiculo={valor} onChange={setEntrada} className={classeCampo} />
             </div>
             <div>
               <label htmlFor="fi-uf" className={classeRotulo}>UF do licenciamento</label>

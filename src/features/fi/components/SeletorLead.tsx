@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PlusIcon } from '@heroicons/react/24/outline'
 import { NewLeadModal } from '../../../components/kanban/modals/NewLeadModal'
 import { createLead } from '../../../services/leadService'
 import { createCustomValue } from '../../../services/leadCustomValueService'
@@ -52,7 +53,7 @@ export function SeletorLead({ lead, onChange, inputClass }: SeletorLeadProps) {
   }, [termo, lead])
 
   const semResultado = !lead && termo.trim().length >= 2 && !buscando && opcoes.length === 0
-  const sugestao = sugestaoDoTermo(termo)
+  const sugestao = sugestaoDoTermo(lead ? '' : termo)
 
   const criar = async (dados: Parameters<typeof createLead>[0], campos: Record<string, unknown>) => {
     const { data, error } = await createLead(dados)
@@ -62,50 +63,61 @@ export function SeletorLead({ lead, onChange, inputClass }: SeletorLeadProps) {
   }
 
   return (
-    <div className="relative">
-      {lead ? (
-        <div className="flex items-center justify-between px-3 py-2 rounded-lg border border-primary-300 bg-primary-50 text-sm">
-          <span className="font-medium text-gray-900">{lead.name}</span>
-          <button type="button" onClick={() => onChange(null)} className="text-xs text-primary-600 hover:underline">
-            Trocar
-          </button>
-        </div>
-      ) : (
-        <>
-          <input
-            id="fi-lead"
-            className={inputClass}
-            placeholder="Nome, telefone ou final do telefone"
-            value={termo}
-            onChange={(e) => setTermo(e.target.value)}
-            autoComplete="off"
-          />
-          {opcoes.length > 0 && (
-            <ul className="absolute z-10 mt-1 w-full max-h-56 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
-              {opcoes.map((o) => (
-                <li key={o.id}>
-                  <button
-                    type="button"
-                    onClick={() => onChange(o)}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50"
-                  >
-                    <span className="font-medium text-gray-900">{o.name}</span>
-                    {o.phone && <span className="ml-2 text-xs text-gray-500">{o.phone}</span>}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {semResultado && (
-            <div className="mt-2 flex items-center justify-between gap-3 rounded-lg border border-dashed border-gray-300 px-3 py-2">
-              <p className="text-xs text-gray-500">Nenhum lead encontrado.</p>
-              <button type="button" onClick={() => setCadastrando(true)} className="text-xs font-semibold text-primary-600 hover:underline">
-                Cadastrar lead
-              </button>
-            </div>
-          )}
-        </>
-      )}
+    <div className="flex items-start gap-2">
+      <div className="relative min-w-0 flex-1">
+        {lead ? (
+          <div className="flex items-center justify-between px-3 py-2.5 rounded-lg border border-primary-300 bg-primary-50 text-sm">
+            <span className="font-medium text-gray-900">{lead.name}</span>
+            <button type="button" onClick={() => onChange(null)} className="text-xs text-primary-600 hover:underline">
+              Trocar
+            </button>
+          </div>
+        ) : (
+          <>
+            <input
+              id="fi-lead"
+              className={inputClass}
+              placeholder="Nome, telefone ou final do telefone"
+              value={termo}
+              onChange={(e) => setTermo(e.target.value)}
+              autoComplete="off"
+            />
+            {opcoes.length > 0 && (
+              <ul className="absolute z-10 mt-1 w-full max-h-56 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
+                {opcoes.map((o) => (
+                  <li key={o.id}>
+                    <button
+                      type="button"
+                      onClick={() => onChange(o)}
+                      className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50"
+                    >
+                      <span className="font-medium text-gray-900">{o.name}</span>
+                      {o.phone && <span className="ml-2 text-xs text-gray-500">{o.phone}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {semResultado && (
+              <div className="mt-2 flex items-center justify-between gap-3 rounded-lg border border-dashed border-gray-300 px-3 py-2">
+                <p className="text-xs text-gray-500">Nenhum lead encontrado.</p>
+                <button type="button" onClick={() => setCadastrando(true)} className="text-xs font-semibold text-primary-600 hover:underline">
+                  Cadastrar lead
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={() => setCadastrando(true)}
+        title="Cadastrar novo lead"
+        aria-label="Cadastrar novo lead"
+        className="flex h-[42px] flex-shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 text-gray-500 hover:border-primary-500 hover:text-primary-600"
+      >
+        <PlusIcon className="h-5 w-5" />
+      </button>
 
       <NewLeadModal
         isOpen={cadastrando}

@@ -1,10 +1,11 @@
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 import type { FiSimulacao } from '../types'
-import { ORIENTACAO_ERRO } from '../utils/situacao'
+import { ORIENTACAO_ERRO, partesDoErro } from '../utils/situacao'
 
-/** Categoria do erro, mensagem literal do banco em destaque e o que o vendedor deve fazer. */
+/** Grupo do erro no título, o que o vendedor deve fazer em destaque e o aviso literal do banco embaixo. */
 export function CaixaErro({ simulacao }: { simulacao: FiSimulacao }) {
   const { titulo, orientacao, somenteTitulo } = ORIENTACAO_ERRO[simulacao.erro_tipo ?? 'inesperado']
+  const partes = partesDoErro(simulacao.erro)
 
   return (
     <div
@@ -15,7 +16,12 @@ export function CaixaErro({ simulacao }: { simulacao: FiSimulacao }) {
         <ExclamationTriangleIcon className="w-5 h-5 text-red-500 flex-shrink-0" />
         <div className="space-y-1">
           <p className="text-red-800">{titulo}</p>
-          {simulacao.erro && !somenteTitulo && <p className="font-semibold text-red-700">{simulacao.erro}</p>}
+          {!somenteTitulo && partes.orientacao && <p className="font-semibold text-red-700">{partes.orientacao}</p>}
+          {!somenteTitulo && partes.avisoBanco && (
+            <p className="text-xs text-red-700/90">
+              <span className="font-medium">Mensagem do banco:</span> {partes.avisoBanco}
+            </p>
+          )}
           {orientacao && <p className="text-red-700/80 text-xs">{orientacao}</p>}
         </div>
       </div>
