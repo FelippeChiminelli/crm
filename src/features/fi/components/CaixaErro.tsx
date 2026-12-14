@@ -1,30 +1,33 @@
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 import type { FiSimulacao } from '../types'
-import { ORIENTACAO_ERRO, mencionaCaptcha, partesDoErro } from '../utils/situacao'
+import { ORIENTACAO_ERRO, analisePendente, mencionaCaptcha, partesDoErro } from '../utils/situacao'
 
-/** Grupo do erro no título, o que o vendedor deve fazer em destaque e o aviso literal do banco embaixo. */
+/** Grupo do erro no título, o que o vendedor deve fazer em destaque e o aviso literal do banco embaixo.
+ *  Análise pendente do Omni mostra só a frase do banco. */
 export function CaixaErro({ simulacao }: { simulacao: FiSimulacao }) {
   const { titulo, orientacao, somenteTitulo } = ORIENTACAO_ERRO[simulacao.erro_tipo ?? 'inesperado']
   const partes = partesDoErro(simulacao.erro)
+  const soBanco = analisePendente(simulacao.erro)
+  const fraseBanco = partes.avisoBanco || (soBanco ? partes.orientacao : null)
 
   return (
     <div
       className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm"
-      title={somenteTitulo && !mencionaCaptcha(simulacao.erro) ? simulacao.erro ?? undefined : undefined}
+      title={!soBanco && somenteTitulo && !mencionaCaptcha(simulacao.erro) ? simulacao.erro ?? undefined : undefined}
     >
       <div className="flex items-start gap-2">
         <ExclamationTriangleIcon className="w-5 h-5 text-red-500 flex-shrink-0" />
         <div className="space-y-1">
-          <p className="text-red-800">{titulo}</p>
-          {!somenteTitulo && partes.orientacao && !mencionaCaptcha(partes.orientacao) && (
+          {!soBanco && <p className="text-red-800">{titulo}</p>}
+          {!soBanco && !somenteTitulo && partes.orientacao && !mencionaCaptcha(partes.orientacao) && (
             <p className="font-semibold text-red-700">{partes.orientacao}</p>
           )}
-          {partes.avisoBanco && (
+          {fraseBanco && (
             <p className="text-sm text-red-700">
-              <span className="font-medium">Mensagem do banco:</span> {partes.avisoBanco}
+              <span className="font-medium">Mensagem do banco:</span> {fraseBanco}
             </p>
           )}
-          {orientacao && <p className="text-red-700/80 text-xs">{orientacao}</p>}
+          {!soBanco && orientacao && <p className="text-red-700/80 text-xs">{orientacao}</p>}
         </div>
       </div>
     </div>

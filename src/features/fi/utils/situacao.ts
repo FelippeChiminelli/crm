@@ -51,6 +51,12 @@ export const ORIENTACAO_ERRO: Record<TipoErro, { titulo: string; orientacao?: st
 const SEPARADOR_AVISO = ' | Tela do banco: '
 const ROTULO_DE_BOTAO = /\s+(?:tentar novamente|cancelar)\s*$/i
 const CAPTCHA = /captcha/i
+const ANALISE_PENDENTE = /an[aá]lise pendente|ainda n[aã]o foi conclu[ií]da/i
+
+/** O Omni não simulou: a etiqueta é "Não simulado" e o card mostra só a frase do banco. */
+export function analisePendente(erro: string | null): boolean {
+  return Boolean(erro && ANALISE_PENDENTE.test(erro))
+}
 
 /** O vendedor não vê reCAPTCHA: o card fica só com o título de instabilidade. */
 export function mencionaCaptcha(texto: string | null): boolean {
@@ -112,7 +118,10 @@ export function seloDe(simulacao: FiSimulacao): Selo {
   if (emAndamento(simulacao)) return { rotulo: 'Simulando...', classe: 'bg-blue-100 text-blue-700' }
   if (simulacao.status === 'aguardando_versao') return { rotulo: 'Escolha a versão', classe: 'bg-amber-100 text-amber-800' }
   if (simulacao.status === 'cancelada') return { rotulo: 'Cancelada', classe: 'bg-gray-100 text-gray-600' }
-  if (simulacao.status === 'erro') return SELO_ERRO[simulacao.erro_tipo ?? 'inesperado']
+  if (simulacao.status === 'erro') {
+    if (analisePendente(simulacao.erro)) return SELO_ERRO.dados
+    return SELO_ERRO[simulacao.erro_tipo ?? 'inesperado']
+  }
   const resultado = resultadoDe(simulacao)
   return resultado?.status === 'aprovado'
     ? { rotulo: 'Aprovado', classe: 'bg-green-100 text-green-700' }
