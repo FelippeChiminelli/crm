@@ -50,6 +50,12 @@ export const ORIENTACAO_ERRO: Record<TipoErro, { titulo: string; orientacao?: st
 
 const SEPARADOR_AVISO = ' | Tela do banco: '
 const ROTULO_DE_BOTAO = /\s+(?:tentar novamente|cancelar)\s*$/i
+const CAPTCHA = /captcha/i
+
+/** O vendedor não vê reCAPTCHA: o card fica só com o título de instabilidade. */
+export function mencionaCaptcha(texto: string | null): boolean {
+  return Boolean(texto && CAPTCHA.test(texto))
+}
 
 /** O worker grava "orientação | Tela do banco: aviso" (SEPARADOR_AVISO em api_fi/app/simulacoes/mensagens.py). */
 export function partesDoErro(erro: string | null): { orientacao: string | null; avisoBanco: string | null } {
@@ -58,9 +64,10 @@ export function partesDoErro(erro: string | null): { orientacao: string | null; 
   return { orientacao: orientacao || null, avisoBanco: avisoParaExibir(avisoBanco ?? null) }
 }
 
-/** Simulações já gravadas ainda trazem o nome dos botões do diálogo grudado na frase do banco. */
+/** Simulações já gravadas ainda trazem o nome dos botões do diálogo grudado na frase do banco.
+ *  reCAPTCHA fica de fora: o vendedor vê só o título de instabilidade. */
 function avisoParaExibir(aviso: string | null): string | null {
-  if (!aviso) return null
+  if (!aviso || mencionaCaptcha(aviso)) return null
   let limpo = aviso.trim()
   let anterior = ''
   while (limpo && limpo !== anterior) {
