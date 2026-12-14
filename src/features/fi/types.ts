@@ -88,8 +88,6 @@ export interface FiSimulacao {
   resultado: ResultadoSimulacao | { opcoes_versao: string[] } | { aviso_codigo: string | null } | null
   erro: string | null
   erro_tipo: TipoErro | null
-  // Caminho do print da tela de erro no Storage; null quando a simulação não falhou.
-  captura: string | null
   iniciado_em: string | null
   concluido_em: string | null
   created_at: string

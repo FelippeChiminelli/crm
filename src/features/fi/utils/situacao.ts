@@ -17,7 +17,7 @@ const SELO_ERRO: Record<TipoErro, Selo> = {
 
 /** O grupo do erro (dados da simulação, cadastro da loja ou instabilidade) vai no título;
  *  a mensagem do robô diz o que fazer e o aviso do banco aparece embaixo.
- *  `somenteTitulo`: o título já diz tudo; a mensagem técnica do robô não aparece para o vendedor. */
+ *  `somenteTitulo`: a frase técnica do robô não aparece; o aviso do banco, se houver, aparece. */
 export const ORIENTACAO_ERRO: Record<TipoErro, { titulo: string; orientacao?: string; somenteTitulo?: boolean }> = {
   dados: {
     titulo: 'Não simulado por causa dos dados desta simulação (cliente, veículo ou valores).'
@@ -49,12 +49,25 @@ export const ORIENTACAO_ERRO: Record<TipoErro, { titulo: string; orientacao?: st
 }
 
 const SEPARADOR_AVISO = ' | Tela do banco: '
+const ROTULO_DE_BOTAO = /\s+(?:tentar novamente|cancelar)\s*$/i
 
 /** O worker grava "orientação | Tela do banco: aviso" (SEPARADOR_AVISO em api_fi/app/simulacoes/mensagens.py). */
 export function partesDoErro(erro: string | null): { orientacao: string | null; avisoBanco: string | null } {
   if (!erro) return { orientacao: null, avisoBanco: null }
   const [orientacao, avisoBanco] = erro.split(SEPARADOR_AVISO)
-  return { orientacao: orientacao || null, avisoBanco: avisoBanco ?? null }
+  return { orientacao: orientacao || null, avisoBanco: avisoParaExibir(avisoBanco ?? null) }
+}
+
+/** Simulações já gravadas ainda trazem o nome dos botões do diálogo grudado na frase do banco. */
+function avisoParaExibir(aviso: string | null): string | null {
+  if (!aviso) return null
+  let limpo = aviso.trim()
+  let anterior = ''
+  while (limpo && limpo !== anterior) {
+    anterior = limpo
+    limpo = limpo.replace(ROTULO_DE_BOTAO, '').trim()
+  }
+  return limpo || null
 }
 
 // 'aguardando_codigo' segue em andamento: o robô está no login do banco esperando o vendedor.

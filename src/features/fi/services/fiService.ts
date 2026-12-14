@@ -2,7 +2,7 @@ import { supabase } from '../../../services/supabaseClient'
 import type { FiBanco, FiCredencial, FiSimulacao, Negociacao } from '../types'
 
 const COLUNAS_SIMULACAO =
-  'id, lote_id, lead_id, banco, status, entrada, resultado, erro, erro_tipo, captura, iniciado_em, concluido_em, created_at'
+  'id, lote_id, lead_id, banco, status, entrada, resultado, erro, erro_tipo, iniciado_em, concluido_em, created_at'
 
 function falhou(error: { message: string } | null): void {
   if (error) throw new Error(error.message)
@@ -63,16 +63,6 @@ export async function escolherVersao(simulacaoId: string, versao: string): Promi
 export async function enviarCodigo(simulacaoId: string, codigo: string): Promise<void> {
   const { error } = await supabase.rpc('fi_enviar_codigo_verificacao', { p_simulacao_id: simulacaoId, p_codigo: codigo })
   falhou(error)
-}
-
-const VALIDADE_CAPTURA_S = 120
-
-/** Link temporário do print da tela de erro. O Storage só libera para quem já vê a simulação. */
-export async function urlDaCaptura(caminho: string): Promise<string> {
-  const { data, error } = await supabase.storage.from('fi-capturas').createSignedUrl(caminho, VALIDADE_CAPTURA_S)
-  falhou(error)
-  if (!data) throw new Error('Não foi possível abrir a tela')
-  return data.signedUrl
 }
 
 export async function cancelarSimulacao(simulacaoId: string): Promise<void> {
