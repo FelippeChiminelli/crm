@@ -5,7 +5,7 @@ import { moeda, percentual } from '../../utils/formatacao'
 import { resultadoDe } from '../../utils/situacao'
 import type { LogosPdf } from './logosBancos'
 
-/** 'cliente' omite retorno, tabela comercial e as observações do banco; 'interna' mostra tudo. */
+/** 'cliente' omite retorno, tabela, seguros, tarifas e as observações do banco; 'interna' mostra tudo. */
 export type VersaoPdf = 'cliente' | 'interna'
 
 export const COR = {
@@ -116,11 +116,15 @@ function corpoReprovado(resultado: ResultadoSimulacao, versao: VersaoPdf): Conte
 
 function corpoAprovado(resultado: ResultadoSimulacao, versao: VersaoPdf): Content[] {
   const blocos: Content[] = [{ columns: [parcelas(resultado), dados(resultado, versao)], columnGap: 16 }]
-  if (resultado.seguros.length) {
-    blocos.push(lista('Seguros', resultado.seguros.map((s) => [s.nome, `${moeda(s.parcela_mensal)}/mês`])))
-  }
-  if (resultado.tarifas.length) {
-    blocos.push(lista('Tarifas', resultado.tarifas.map((t) => [t.nome, moeda(t.valor)])))
+  if (versao === 'interna') {
+    const seguros = resultado.seguros ?? []
+    const tarifas = resultado.tarifas ?? []
+    if (seguros.length) {
+      blocos.push(lista('Seguros', seguros.map((s) => [s.nome, `${moeda(s.parcela_mensal)}/mês`])))
+    }
+    if (tarifas.length) {
+      blocos.push(lista('Tarifas', tarifas.map((t) => [t.nome, moeda(t.valor)])))
+    }
   }
   if (versao === 'interna' && resultado.mensagem) {
     blocos.push({ text: resultado.mensagem, fontSize: 8, color: COR.suave, margin: [0, 6, 0, 0] })
@@ -129,7 +133,10 @@ function corpoAprovado(resultado: ResultadoSimulacao, versao: VersaoPdf): Conten
 }
 
 function parcelas(resultado: ResultadoSimulacao): Column {
-  const ordenadas = [...resultado.parcelas].sort((a, b) => b.prazo - a.prazo)
+  const ordenadas = [...(resultado.parcelas ?? [])].sort((a, b) => b.prazo - a.prazo)
+  if (ordenadas.length === 0) {
+    return { width: 170, text: 'O banco não informou parcelas.', fontSize: 8, color: COR.suave }
+  }
   const avaliar = ordenadas.some((p) => p.situacao === 'avaliar')
   return {
     width: 170,
@@ -151,13 +158,15 @@ function parcelas(resultado: ResultadoSimulacao): Column {
 }
 
 function dados(resultado: ResultadoSimulacao, versao: VersaoPdf): Column {
+  const taxa = faixa(resultado.taxa_mensal, resultado.taxa_anual)
+  const cet = faixa(resultado.cet_mensal, resultado.cet_anual)
   const itens: [string, string][] = [
     ['Entrada', moeda(resultado.entrada)],
-    ['Valor financiado', moeda(resultado.valor_financiado ?? resultado.valor_liberado)],
-    ['Taxa', `${percentual(resultado.taxa_mensal)} a.m. · ${percentual(resultado.taxa_anual)} a.a.`],
-    ['CET', `${percentual(resultado.cet_mensal)} a.m. · ${percentual(resultado.cet_anual)} a.a.`],
-    ['1º vencimento', resultado.primeiro_vencimento ?? '—']
+    ['Valor financiado', moeda(resultado.valor_financiado ?? resultado.valor_liberado)]
   ]
+  if (taxa) itens.push(['Taxa', taxa])
+  if (cet) itens.push(['CET', cet])
+  if (resultado.primeiro_vencimento) itens.push(['1º vencimento', resultado.primeiro_vencimento])
   if (versao === 'interna') {
     itens.push(['Tabela', resultado.tabela_comercial ?? '—'], ['Retorno', resultado.retorno ?? '—'])
   }
@@ -166,6 +175,12 @@ function dados(resultado: ResultadoSimulacao, versao: VersaoPdf): Column {
     table: { widths: [80, '*'], body: itens.map(([rotulo, valor]) => [{ text: rotulo, color: COR.suave }, valor]) },
     layout: 'noBorders'
   }
+}
+
+/** Sem taxa o texto virava "— a.m. · — a.a.", que no PDF do cliente parece campo quebrado. */
+function faixa(mensal: string | null, anual: string | null): string | null {
+  if (!mensal && !anual) return null
+  return `${percentual(mensal)} a.m. · ${percentual(anual)} a.a.`
 }
 
 function lista(titulo: string, itens: [string, string][]): Content {

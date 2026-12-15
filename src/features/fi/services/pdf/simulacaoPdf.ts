@@ -23,7 +23,7 @@ const AVISO =
 
 export async function exportarSimulacaoPdf(dados: DadosPdfSimulacao): Promise<void> {
   const [pdfMake, logos] = await Promise.all([loadPdfMake(), carregarLogos(dados.simulacoes.map((s) => s.banco))])
-  await pdfMake.createPdf(montarDocumento(dados, logos)).download(nomeArquivo(dados.cliente))
+  await pdfMake.createPdf(montarDocumento(dados, logos)).download(nomeArquivo(dados.cliente, dados.versao))
 }
 
 export function montarDocumento(dados: DadosPdfSimulacao, logos: LogosPdf = {}): TDocumentDefinitions {
@@ -100,12 +100,13 @@ function linhasDeTres(celulas: Content[]): Content[][] {
   return linhas
 }
 
-function nomeArquivo(cliente: string): string {
+function nomeArquivo(cliente: string, versao: VersaoPdf): string {
   const base = cliente
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-zA-Z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
     .toLowerCase()
-  return `simulacao-${base || 'cliente'}-${format(new Date(), 'yyyyMMdd-HHmm')}.pdf`
+  const modelo = versao === 'interna' ? 'loja' : 'cliente'
+  return `simulacao-${modelo}-${base || 'cliente'}-${format(new Date(), 'yyyyMMdd-HHmm')}.pdf`
 }

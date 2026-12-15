@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import { useAuthContext } from '../../../contexts/AuthContext'
 import { useToastContext } from '../../../contexts/ToastContext'
 import type { VersaoPdf } from '../services/pdf/blocosBancos'
 import { exportarSimulacaoPdf } from '../services/pdf/simulacaoPdf'
+import { carregarLogos } from '../services/pdf/logosBancos'
+import { loadPdfMake } from '../../../utils/pdfMake'
 import type { FiSimulacao } from '../types'
 import { ordenarResultados } from '../utils/comparativo'
 import { resultadoDe, seloDe } from '../utils/situacao'
@@ -18,8 +20,8 @@ interface ExportarPdfModalProps {
 }
 
 const VERSOES: { valor: VersaoPdf; rotulo: string; descricao: string }[] = [
-  { valor: 'cliente', rotulo: 'Para o cliente', descricao: 'Sem retorno, tabela e observações dos bancos.' },
-  { valor: 'interna', rotulo: 'Interna da loja', descricao: 'Com retorno, tabela e observações dos bancos.' }
+  { valor: 'cliente', rotulo: 'Para o cliente', descricao: 'Sem retorno, tabela, seguros, tarifas e observações dos bancos.' },
+  { valor: 'interna', rotulo: 'Interna da loja', descricao: 'Com retorno, tabela, seguros, tarifas e observações dos bancos.' }
 ]
 
 /** Só bancos que responderam (aprovado ou reprovado) entram no PDF; erros ficam de fora. */
@@ -30,6 +32,14 @@ export function ExportarPdfModal({ simulacoes, nomeBanco, cliente, onClose }: Ex
   const [marcados, setMarcados] = useState(() => new Set(respondidas.map((s) => s.id)))
   const [versao, setVersao] = useState<VersaoPdf>('cliente')
   const [gerando, setGerando] = useState(false)
+  const codigos = respondidas.map((s) => s.banco).join(',')
+
+  // A primeira geração (o padrão é a versão do cliente) baixa o pdfmake. Se isso
+  // acontece só no clique, o navegador perde o gesto e o download não sai.
+  useEffect(() => {
+    void loadPdfMake()
+    void carregarLogos(codigos ? codigos.split(',') : [])
+  }, [codigos])
 
   const alternar = (id: string) =>
     setMarcados((atual) => {
