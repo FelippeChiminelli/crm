@@ -1,6 +1,6 @@
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 import type { FiSimulacao } from '../types'
-import { ORIENTACAO_ERRO, analisePendente, loginRecusado, mencionaCaptcha, partesDoErro } from '../utils/situacao'
+import { ORIENTACAO_ERRO, analisePendente, celularEmUso, loginRecusado, mencionaCaptcha, partesDoErro } from '../utils/situacao'
 
 /** Grupo do erro no título, o que o vendedor deve fazer em destaque e o aviso literal do banco embaixo.
  *  Análise pendente do Omni mostra só a frase do banco. */
@@ -8,7 +8,7 @@ export function CaixaErro({ simulacao }: { simulacao: FiSimulacao }) {
   const tipo = loginRecusado(simulacao.erro) ? 'credencial' : (simulacao.erro_tipo ?? 'inesperado')
   const { titulo, orientacao, somenteTitulo } = ORIENTACAO_ERRO[tipo]
   const partes = partesDoErro(simulacao.erro)
-  const soBanco = analisePendente(simulacao.erro)
+  const soBanco = analisePendente(simulacao.erro) || celularEmUso(simulacao.erro)
   const fraseBanco = partes.avisoBanco || (soBanco ? partes.orientacao : null)
 
   return (

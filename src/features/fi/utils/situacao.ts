@@ -49,11 +49,12 @@ export const ORIENTACAO_ERRO: Record<TipoErro, { titulo: string; orientacao?: st
 }
 
 const SEPARADOR_AVISO = ' | Tela do banco: '
-const ROTULO_DE_BOTAO = /\s+(?:tentar novamente|cancelar)\s*$/i
+const ROTULO_DE_BOTAO = /\s+(?:tentar novamente|cancelar|alterar n[uú]mero|continuar)\s*$/i
 const CAPTCHA = /captcha/i
 const ANALISE_PENDENTE = /an[aá]lise pendente|ainda n[aã]o foi conclu[ií]da/i
 const LOGIN_RECUSADO =
   /usu[aá]rio e\/?ou senha inv[aá]lid|usu[aá]rio ou senha recusad|o safra n[aã]o concluiu o login/i
+const CELULAR_EM_USO = /celular em uso|celular.{0,60}outro cpf/i
 
 /** O Omni não simulou: a etiqueta é "Não simulado" e o card mostra só a frase do banco. */
 export function analisePendente(erro: string | null): boolean {
@@ -63,6 +64,11 @@ export function analisePendente(erro: string | null): boolean {
 /** Senha recusada gravada como instabilidade: o Safra escreve a frase fora do alerta que o robô lia. */
 export function loginRecusado(erro: string | null): boolean {
   return Boolean(erro && LOGIN_RECUSADO.test(erro))
+}
+
+/** O C6 avisou que o celular já pertence a outro CPF. A etiqueta é "Não simulado". */
+export function celularEmUso(erro: string | null): boolean {
+  return Boolean(erro && CELULAR_EM_USO.test(erro))
 }
 
 /** O vendedor não vê reCAPTCHA: o card fica só com o título de instabilidade. */
@@ -127,7 +133,7 @@ export function seloDe(simulacao: FiSimulacao): Selo {
   if (simulacao.status === 'cancelada') return { rotulo: 'Cancelada', classe: 'bg-gray-100 text-gray-600' }
   if (simulacao.status === 'erro') {
     if (loginRecusado(simulacao.erro)) return SELO_ERRO.credencial
-    if (analisePendente(simulacao.erro)) return SELO_ERRO.dados
+    if (analisePendente(simulacao.erro) || celularEmUso(simulacao.erro)) return SELO_ERRO.dados
     return SELO_ERRO[simulacao.erro_tipo ?? 'inesperado']
   }
   const resultado = resultadoDe(simulacao)
