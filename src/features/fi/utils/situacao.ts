@@ -52,10 +52,17 @@ const SEPARADOR_AVISO = ' | Tela do banco: '
 const ROTULO_DE_BOTAO = /\s+(?:tentar novamente|cancelar)\s*$/i
 const CAPTCHA = /captcha/i
 const ANALISE_PENDENTE = /an[aá]lise pendente|ainda n[aã]o foi conclu[ií]da/i
+const LOGIN_RECUSADO =
+  /usu[aá]rio e\/?ou senha inv[aá]lid|usu[aá]rio ou senha recusad|o safra n[aã]o concluiu o login/i
 
 /** O Omni não simulou: a etiqueta é "Não simulado" e o card mostra só a frase do banco. */
 export function analisePendente(erro: string | null): boolean {
   return Boolean(erro && ANALISE_PENDENTE.test(erro))
+}
+
+/** Senha recusada gravada como instabilidade: o Safra escreve a frase fora do alerta que o robô lia. */
+export function loginRecusado(erro: string | null): boolean {
+  return Boolean(erro && LOGIN_RECUSADO.test(erro))
 }
 
 /** O vendedor não vê reCAPTCHA: o card fica só com o título de instabilidade. */
@@ -119,6 +126,7 @@ export function seloDe(simulacao: FiSimulacao): Selo {
   if (simulacao.status === 'aguardando_versao') return { rotulo: 'Escolha a versão', classe: 'bg-amber-100 text-amber-800' }
   if (simulacao.status === 'cancelada') return { rotulo: 'Cancelada', classe: 'bg-gray-100 text-gray-600' }
   if (simulacao.status === 'erro') {
+    if (loginRecusado(simulacao.erro)) return SELO_ERRO.credencial
     if (analisePendente(simulacao.erro)) return SELO_ERRO.dados
     return SELO_ERRO[simulacao.erro_tipo ?? 'inesperado']
   }

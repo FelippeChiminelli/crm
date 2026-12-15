@@ -1,11 +1,12 @@
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 import type { FiSimulacao } from '../types'
-import { ORIENTACAO_ERRO, analisePendente, mencionaCaptcha, partesDoErro } from '../utils/situacao'
+import { ORIENTACAO_ERRO, analisePendente, loginRecusado, mencionaCaptcha, partesDoErro } from '../utils/situacao'
 
 /** Grupo do erro no título, o que o vendedor deve fazer em destaque e o aviso literal do banco embaixo.
  *  Análise pendente do Omni mostra só a frase do banco. */
 export function CaixaErro({ simulacao }: { simulacao: FiSimulacao }) {
-  const { titulo, orientacao, somenteTitulo } = ORIENTACAO_ERRO[simulacao.erro_tipo ?? 'inesperado']
+  const tipo = loginRecusado(simulacao.erro) ? 'credencial' : (simulacao.erro_tipo ?? 'inesperado')
+  const { titulo, orientacao, somenteTitulo } = ORIENTACAO_ERRO[tipo]
   const partes = partesDoErro(simulacao.erro)
   const soBanco = analisePendente(simulacao.erro)
   const fraseBanco = partes.avisoBanco || (soBanco ? partes.orientacao : null)
@@ -13,7 +14,11 @@ export function CaixaErro({ simulacao }: { simulacao: FiSimulacao }) {
   return (
     <div
       className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm"
-      title={!soBanco && somenteTitulo && !mencionaCaptcha(simulacao.erro) ? simulacao.erro ?? undefined : undefined}
+      title={
+        !soBanco && somenteTitulo && !loginRecusado(simulacao.erro) && !mencionaCaptcha(simulacao.erro)
+          ? simulacao.erro ?? undefined
+          : undefined
+      }
     >
       <div className="flex items-start gap-2">
         <ExclamationTriangleIcon className="w-5 h-5 text-red-500 flex-shrink-0" />
