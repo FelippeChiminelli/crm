@@ -133,7 +133,7 @@ export function avisoCodigoDe(simulacao: FiSimulacao): string | null {
   return r && 'aviso_codigo' in r ? r.aviso_codigo : null
 }
 
-/** O robô está parado no login esperando o código. O status segue processando para não soltar a vaga. */
+/** O robô está parado no login esperando o código. Nem todo login do Itaú pede. */
 export function pedindoCodigo(simulacao: FiSimulacao): boolean {
   if (simulacao.status === 'aguardando_codigo') return true
   const r = simulacao.resultado
