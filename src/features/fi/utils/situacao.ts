@@ -54,6 +54,8 @@ const CAPTCHA = /captcha/i
 const ANALISE_PENDENTE = /an[aá]lise pendente|ainda n[aã]o foi conclu[ií]da/i
 const LOGIN_RECUSADO =
   /usu[aá]rio e\/?ou senha inv[aá]lid|usu[aá]rio ou senha recusad|o safra n[aã]o concluiu o login/i
+const CREDENCIAL_EXPIRADA =
+  /credenciais encontram-se expiradas|^o safra n[aã]o abriu a [aá]rea logada$/i
 const CELULAR_EM_USO = /celular em uso|celular.{0,60}outro cpf/i
 
 /** O Omni não simulou: a etiqueta é "Não simulado" e o card mostra só a frase do banco. */
@@ -64,6 +66,11 @@ export function analisePendente(erro: string | null): boolean {
 /** Senha recusada gravada como instabilidade: o Safra escreve a frase fora do alerta que o robô lia. */
 export function loginRecusado(erro: string | null): boolean {
   return Boolean(erro && LOGIN_RECUSADO.test(erro))
+}
+
+/** Senha vencida do Safra, inclusive a simulação que gravou só "não abriu a área logada". */
+export function credencialExpirada(erro: string | null): boolean {
+  return Boolean(erro && CREDENCIAL_EXPIRADA.test(erro))
 }
 
 /** O C6 avisou que o celular já pertence a outro CPF. A etiqueta é "Não simulado". */
@@ -126,13 +133,20 @@ export function avisoCodigoDe(simulacao: FiSimulacao): string | null {
   return r && 'aviso_codigo' in r ? r.aviso_codigo : null
 }
 
+/** O robô está parado no login esperando o código. O status segue processando para não soltar a vaga. */
+export function pedindoCodigo(simulacao: FiSimulacao): boolean {
+  if (simulacao.status === 'aguardando_codigo') return true
+  const r = simulacao.resultado
+  return simulacao.status === 'processando' && !!r && 'aviso_codigo' in r && !('status' in r)
+}
+
 export function seloDe(simulacao: FiSimulacao): Selo {
-  if (simulacao.status === 'aguardando_codigo') return { rotulo: 'Informe o código', classe: 'bg-amber-100 text-amber-800' }
+  if (pedindoCodigo(simulacao)) return { rotulo: 'Informe o código', classe: 'bg-amber-100 text-amber-800' }
   if (emAndamento(simulacao)) return { rotulo: 'Simulando...', classe: 'bg-blue-100 text-blue-700' }
   if (simulacao.status === 'aguardando_versao') return { rotulo: 'Escolha a versão', classe: 'bg-amber-100 text-amber-800' }
   if (simulacao.status === 'cancelada') return { rotulo: 'Cancelada', classe: 'bg-gray-100 text-gray-600' }
   if (simulacao.status === 'erro') {
-    if (loginRecusado(simulacao.erro)) return SELO_ERRO.credencial
+    if (loginRecusado(simulacao.erro) || credencialExpirada(simulacao.erro)) return SELO_ERRO.credencial
     if (analisePendente(simulacao.erro) || celularEmUso(simulacao.erro)) return SELO_ERRO.dados
     return SELO_ERRO[simulacao.erro_tipo ?? 'inesperado']
   }
