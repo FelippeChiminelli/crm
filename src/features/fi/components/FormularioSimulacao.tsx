@@ -5,7 +5,7 @@ import { useToastContext } from '../../../contexts/ToastContext'
 import { useAuthContext } from '../../../contexts/AuthContext'
 import { solicitarSimulacoes } from '../services/fiService'
 import type { FiBanco, FiCredencial, Negociacao } from '../types'
-import { mascararCpf, mascararPlaca } from '../utils/formatacao'
+import { mascararCpf, mascararPlaca, mascararTelefone } from '../utils/formatacao'
 import { CampoEntrada } from './CampoEntrada'
 import { CampoMoeda } from './CampoMoeda'
 import { CamposCarbank } from './CamposCarbank'
@@ -44,6 +44,7 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
   // O lead guarda o último CPF e nascimento usados; a negociação repetida pode ser de um lote antigo.
   const [cpf, setCpf] = useState(mascararCpf(leadInicial?.cpf || n?.cpf || ''))
   const [nascimento, setNascimento] = useState(leadInicial?.data_nascimento || n?.data_nascimento || '')
+  const [telefone, setTelefone] = useState(mascararTelefone(n?.telefone || leadInicial?.phone || ''))
   const [placa, setPlaca] = useState(n?.placa ?? '')
   const [valor, setValor] = useState<number | null>(n ? Number(n.valor_veiculo) : null)
   const [entrada, setEntrada] = useState<number | null>(n?.entrada ? Number(n.entrada) : null)
@@ -61,15 +62,16 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
 
   const escolherLead = (escolhido: LeadEscolhido | null) => {
     setLead(escolhido)
+    setTelefone(mascararTelefone(escolhido?.phone ?? ''))
     if (escolhido?.cpf) setCpf(mascararCpf(escolhido.cpf))
     if (escolhido?.data_nascimento) setNascimento(escolhido.data_nascimento)
     if (escolhido?.email) setCarbank((atual) => ({ ...atual, email: escolhido.email! }))
   }
 
   const enviar = async () => {
-    const telefone = (lead?.phone ?? '').replace(/\D/g, '')
+    const celular = telefone.replace(/\D/g, '')
     const problema = lead
-      ? validar(cpf, nascimento, placa, valor, entrada, escolhidos, telefone) || (comCarbank ? validarCarbank(carbank, telefone) : null)
+      ? validar(cpf, nascimento, placa, valor, entrada, escolhidos, celular) || (comCarbank ? validarCarbank(carbank, celular) : null)
       : 'Escolha o lead.'
     if (problema) return showError('Confira os dados', problema)
     const negociacao: Negociacao = {
@@ -79,7 +81,7 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
       valor_veiculo: valor!.toFixed(2),
       entrada: entrada ? entrada.toFixed(2) : null,
       uf_licenciamento: uf,
-      telefone: telefone || null,
+      telefone: celular || null,
       observacoes: observacoes.trim() || null,
       ...(comCarbank ? negociacaoCarbank(carbank, lead!.name) : {})
     }
@@ -96,9 +98,9 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <div className="space-y-4">
-        <Bloco icone={IdentificationIcon} titulo="Dados do Cliente" descricao="Lead, CPF e data de nascimento usados na simulação.">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="sm:col-span-2">
+        <Bloco icone={IdentificationIcon} titulo="Dados do Cliente" descricao="Lead, CPF, celular e data de nascimento usados na simulação.">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="sm:col-span-3">
               <label htmlFor="fi-lead" className={classeRotulo}>Lead <span className="text-red-500">*</span></label>
               <SeletorLead lead={lead} onChange={escolherLead} inputClass={classeCampo} />
             </div>
@@ -109,6 +111,17 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
             <div>
               <label htmlFor="fi-nascimento" className={classeRotulo}>Data de nascimento <span className="text-red-500">*</span></label>
               <input id="fi-nascimento" type="date" className={classeCampo} value={nascimento} onChange={(e) => setNascimento(e.target.value)} />
+            </div>
+            <div>
+              <label htmlFor="fi-telefone" className={classeRotulo}>Celular</label>
+              <input
+                id="fi-telefone"
+                inputMode="numeric"
+                className={classeCampo}
+                value={telefone}
+                onChange={(e) => setTelefone(mascararTelefone(e.target.value))}
+                placeholder="(47) 99999-8888"
+              />
             </div>
           </div>
         </Bloco>
@@ -223,6 +236,7 @@ function validar(
   if (!valor) return 'Informe o valor do veículo.'
   if (entrada !== null && entrada >= valor) return 'A entrada precisa ser menor que o valor do veículo.'
   if (bancos.length === 0) return 'Escolha ao menos um banco.'
-  if (bancos.includes('623') && telefone.length < 10) return 'O Pan pede o celular do cliente. Cadastre o telefone no lead.'
+  if (telefone.length > 0 && telefone.length < 10) return 'Informe o celular com DDD, ou deixe em branco.'
+  if (bancos.includes('623') && telefone.length < 10) return 'O Pan pede o celular do cliente com DDD. Informe o celular.'
   return null
 }

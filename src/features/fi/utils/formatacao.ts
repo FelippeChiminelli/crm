@@ -30,6 +30,17 @@ export function formatarNascimento(iso: string | null | undefined): string {
   return ano && mes && dia ? `${dia}/${mes}/${ano}` : iso
 }
 
+/** Celular com DDD, no formato (47) 99999-8888. O 55 do lead sai; DDD 55 continua. */
+export function mascararTelefone(texto: string): string {
+  let digitos = texto.replace(/\D/g, '')
+  if (digitos.startsWith('55') && digitos.length > 11) digitos = digitos.slice(2)
+  digitos = digitos.slice(0, 11)
+  if (digitos.length <= 2) return digitos ? `(${digitos}` : ''
+  if (digitos.length <= 6) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`
+  if (digitos.length <= 10) return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`
+  return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`
+}
+
 export function mascararCpf(texto: string): string {
   const d = texto.replace(/\D/g, '').slice(0, 11)
   return d

@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import { FiX, FiSend, FiSearch } from 'react-icons/fi'
 import { FaWhatsapp } from 'react-icons/fa'
-import type { WhatsAppInstance } from '../../types'
+import type { Vehicle, WhatsAppInstance } from '../../types'
 import { getWhatsAppInstances } from '../../services/chatService'
 import { getAllowedInstanceIdsForCurrentUser } from '../../services/instancePermissionService'
 import { supabase } from '../../services/supabaseClient'
 import { useAuthContext } from '../../contexts/AuthContext'
 import SecureLogger from '../../utils/logger'
+import { montarMensagemVeiculo } from './mensagemVeiculo'
 
 // Interface simplificada para os leads do seletor
 interface LeadOption {
@@ -18,16 +19,14 @@ interface LeadOption {
 }
 
 interface SendPhotosModalProps {
-  vehicleId: string
-  vehicleTitle: string
+  vehicle: Vehicle
   isOpen: boolean
   onClose: () => void
-  onSuccess?: () => void
+  onSuccess?: (enviouInformacoes: boolean) => void
 }
 
 export function SendPhotosModal({
-  vehicleId,
-  vehicleTitle,
+  vehicle,
   isOpen,
   onClose,
   onSuccess
@@ -45,10 +44,14 @@ export function SendPhotosModal({
   const [loadingInstances, setLoadingInstances] = useState(false)
   const [loadingLeads, setLoadingLeads] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [enviarInformacoes, setEnviarInformacoes] = useState(true)
+
+  const vehicleTitle = vehicle.titulo_veiculo || `${vehicle.marca_veiculo ?? ''} ${vehicle.modelo_veiculo ?? ''}`.trim()
 
   // Carregar instâncias quando o modal abrir
   useEffect(() => {
     if (isOpen && empresaId) {
+      setEnviarInformacoes(true)
       loadInstances()
       // Carregar leads iniciais (sem filtro)
       searchLeadsFromServer('')
@@ -167,12 +170,17 @@ export function SendPhotosModal({
       // Gerar número aleatório de 6 dígitos
       const aletNum = Math.floor(100000 + Math.random() * 900000)
 
+      const mensagemVeiculo = enviarInformacoes ? montarMensagemVeiculo(vehicle) : ''
+      const enviouInformacoes = mensagemVeiculo.length > 0
+
       const payload = {
         instancia_id: selectedInstanceId,
         lead_id: selectedLeadId,
         empresa_id: empresaId,
-        veiculo_id: vehicleId,
-        alet_num: aletNum
+        veiculo_id: vehicle.id,
+        alet_num: aletNum,
+        enviar_informacoes: enviouInformacoes,
+        ...(enviouInformacoes ? { mensagem_veiculo: mensagemVeiculo } : {})
       }
 
       SecureLogger.info('📤 Enviando fotos do veículo para webhook:', payload)
@@ -193,7 +201,7 @@ export function SendPhotosModal({
       SecureLogger.info('✅ Fotos enviadas com sucesso')
       
       // Callback de sucesso
-      onSuccess?.()
+      onSuccess?.(enviouInformacoes)
       
       // Fechar modal
       onClose()
@@ -342,6 +350,21 @@ export function SendPhotosModal({
                 </div>
               )}
             </div>
+
+            <label className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enviarInformacoes}
+                onChange={(e) => setEnviarInformacoes(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-green-600 focus:ring-green-500"
+              />
+              <span>
+                <span className="block text-sm font-medium text-gray-700">Enviar informações do carro</span>
+                <span className="block text-xs text-gray-500">
+                  A ficha chega no WhatsApp logo depois das fotos.
+                </span>
+              </span>
+            </label>
           </div>
 
           {/* Footer */}

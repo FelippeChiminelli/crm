@@ -5,6 +5,7 @@ import {
   analisePendente,
   celularEmUso,
   credencialExpirada,
+  internetDaLoja,
   loginRecusado,
   mencionaCaptcha,
   partesDoErro
@@ -15,13 +16,13 @@ import {
 export function CaixaErro({ simulacao }: { simulacao: FiSimulacao }) {
   const expirada = credencialExpirada(simulacao.erro)
   const tipo = loginRecusado(simulacao.erro) || expirada ? 'credencial' : (simulacao.erro_tipo ?? 'inesperado')
-  const { titulo, orientacao, somenteTitulo } = expirada
-    ? {
-        titulo:
-          'As credenciais do Safra expiraram. Atualize a senha em F&I › Credenciais dos bancos e simule de novo.',
-        orientacao: undefined,
-        somenteTitulo: true
-      }
+  const tituloFixo = expirada
+    ? 'As credenciais do Safra expiraram. Atualize a senha em F&I › Credenciais dos bancos e simule de novo.'
+    : internetDaLoja(simulacao.erro)
+      ? simulacao.erro
+      : null
+  const { titulo, orientacao, somenteTitulo } = tituloFixo
+    ? { titulo: tituloFixo, orientacao: undefined, somenteTitulo: true }
     : ORIENTACAO_ERRO[tipo]
   const partes = partesDoErro(simulacao.erro)
   const soBanco = analisePendente(simulacao.erro) || celularEmUso(simulacao.erro)

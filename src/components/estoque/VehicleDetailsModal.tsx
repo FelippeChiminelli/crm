@@ -34,12 +34,12 @@ export function VehicleDetailsModal({
   const hasPromotion = vehicle.promotion_price && vehicle.promotion_price > 0
   const isSold = vehicle.status_veiculo === 'vendido'
 
-  // Título do veículo para exibir no modal de envio
-  const vehicleTitle = vehicle.titulo_veiculo || `${vehicle.marca_veiculo} ${vehicle.modelo_veiculo}`
-
   // Callback de sucesso ao enviar fotos
-  const handleSendPhotosSuccess = () => {
-    showToast('Fotos enviadas com sucesso!', 'success')
+  const handleSendPhotosSuccess = (enviouInformacoes: boolean) => {
+    showToast(
+      enviouInformacoes ? 'Fotos e informações enviadas com sucesso!' : 'Fotos enviadas com sucesso!',
+      'success'
+    )
   }
 
   return (
@@ -292,8 +292,7 @@ export function VehicleDetailsModal({
 
       {/* Modal de Enviar Fotos */}
       <SendPhotosModal
-        vehicleId={vehicle.id}
-        vehicleTitle={vehicleTitle}
+        vehicle={vehicle}
         isOpen={showSendPhotosModal}
         onClose={() => setShowSendPhotosModal(false)}
         onSuccess={handleSendPhotosSuccess}

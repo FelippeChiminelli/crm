@@ -57,6 +57,9 @@ const LOGIN_RECUSADO =
 const CREDENCIAL_EXPIRADA =
   /credenciais encontram-se expiradas|^o safra n[aã]o abriu a [aá]rea logada$/i
 const CELULAR_EM_USO = /celular em uso|celular.{0,60}outro cpf/i
+// FALHA_INTERNET_LOJA em api_fi/app/simulacoes/mensagens.py.
+const INTERNET_DA_LOJA = /internet do computador da loja falhou/i
+const SELO_INTERNET_DA_LOJA: Selo = { rotulo: 'Internet da loja', classe: 'bg-gray-200 text-gray-700' }
 
 /** O Omni não simulou: a etiqueta é "Não simulado" e o card mostra só a frase do banco. */
 export function analisePendente(erro: string | null): boolean {
@@ -76,6 +79,12 @@ export function credencialExpirada(erro: string | null): boolean {
 /** O C6 avisou que o celular já pertence a outro CPF. A etiqueta é "Não simulado". */
 export function celularEmUso(erro: string | null): boolean {
   return Boolean(erro && CELULAR_EM_USO.test(erro))
+}
+
+/** A simulação saiu pelo computador da loja e a internet dele caiu ou desviou o acesso ao banco.
+ *  Continua gravada como instabilidade (repete uma vez), mas o card culpa a rede da loja. */
+export function internetDaLoja(erro: string | null): boolean {
+  return Boolean(erro && INTERNET_DA_LOJA.test(erro))
 }
 
 /** O vendedor não vê reCAPTCHA: o card fica só com o título de instabilidade. */
@@ -148,6 +157,7 @@ export function seloDe(simulacao: FiSimulacao): Selo {
   if (simulacao.status === 'erro') {
     if (loginRecusado(simulacao.erro) || credencialExpirada(simulacao.erro)) return SELO_ERRO.credencial
     if (analisePendente(simulacao.erro) || celularEmUso(simulacao.erro)) return SELO_ERRO.dados
+    if (internetDaLoja(simulacao.erro)) return SELO_INTERNET_DA_LOJA
     return SELO_ERRO[simulacao.erro_tipo ?? 'inesperado']
   }
   const resultado = resultadoDe(simulacao)
