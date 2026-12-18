@@ -2,10 +2,13 @@ import { format } from 'date-fns'
 import { formatBrazilianPhone } from './validations'
 import type { LeadSemContato } from '../services/leadsSemContatoService'
 
-/** Quem mandou a última mensagem; os rótulos são os mesmos do filtro "Situação". */
+/**
+ * Quem mandou a última mensagem; os rótulos são os mesmos do filtro "Situação".
+ * No banco, 'outbound' é a mensagem do cliente e 'inbound' a da loja.
+ */
 export const DIRECAO_LABELS: Record<NonNullable<LeadSemContato['ultima_direcao']>, string> = {
-  inbound: 'Aguardando resposta',
-  outbound: 'Sem retorno'
+  outbound: 'Aguardando resposta',
+  inbound: 'Sem retorno'
 }
 
 export function formatTelefone(telefone: string | null): string {

@@ -30,7 +30,7 @@ function DiasBadge({ dias }: { dias: number }) {
 
 function DirecaoBadge({ direcao }: { direcao: LeadSemContato['ultima_direcao'] }) {
   if (!direcao) return null
-  const aguardando = direcao === 'inbound'
+  const aguardando = direcao === 'outbound'
   return (
     <span
       title={aguardando ? 'O cliente mandou a última mensagem' : 'A empresa mandou a última mensagem'}
