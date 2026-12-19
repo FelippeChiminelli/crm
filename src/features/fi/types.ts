@@ -79,7 +79,7 @@ export interface FiSimulacao {
   lote_id: string | null
   lead_id: string
   // Vem da consulta inicial; os eventos em tempo real não trazem o lead.
-  leads?: { name: string } | null
+  leads?: { name: string; phone?: string | null } | null
   banco: string
   status: StatusSimulacao
   entrada: { negociacao: Negociacao }

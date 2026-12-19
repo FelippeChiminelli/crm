@@ -70,17 +70,25 @@ export async function cancelarSimulacao(simulacaoId: string): Promise<void> {
   falhou(error)
 }
 
+const PAGINA_SIMULACOES = 1000
+
 /** Sem lead, traz as simulações que o usuário pode ver (as dele; a empresa toda para admin). */
 export async function listarSimulacoes(leadId?: string): Promise<FiSimulacao[]> {
-  let query = supabase
-    .from('fi_simulacoes')
-    .select(`${COLUNAS_SIMULACAO}, leads(name)`)
-    .order('created_at', { ascending: false })
-    .limit(leadId ? 100 : 300)
-  if (leadId) query = query.eq('lead_id', leadId)
-  const { data, error } = await query
-  falhou(error)
-  return (data ?? []) as unknown as FiSimulacao[]
+  const todas: FiSimulacao[] = []
+  for (let inicio = 0; ; inicio += PAGINA_SIMULACOES) {
+    let query = supabase
+      .from('fi_simulacoes')
+      .select(`${COLUNAS_SIMULACAO}, leads(name, phone)`)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(inicio, inicio + PAGINA_SIMULACOES - 1)
+    if (leadId) query = query.eq('lead_id', leadId)
+    const { data, error } = await query
+    falhou(error)
+    const pagina = (data ?? []) as unknown as FiSimulacao[]
+    todas.push(...pagina)
+    if (pagina.length < PAGINA_SIMULACOES) return todas
+  }
 }
 
 /** Situação de cada banco de um lote e o nome do lead, para o aviso de conclusão. */
