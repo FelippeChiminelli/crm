@@ -87,19 +87,19 @@ function Resumo({ simulacao, resultado }: { simulacao: FiSimulacao; resultado: R
   const entrada = resultado?.entrada ?? negociacao.entrada ?? null
   const financiado = resultado?.valor_financiado ?? (entrada ? String(Number(valor) - Number(entrada)) : null)
 
-  const linhas: [string, string, string?][] = [
+  const linhas: [string, string, string?, string?][] = [
     ['Veículo', resultado?.veiculo ?? negociacao.placa],
     ['Valor do veículo', moeda(valor)],
     ['Entrada do cliente', moeda(entrada), 'text-green-700 font-semibold'],
     ['Entrada mínima', moeda(resultado?.entrada_minima)],
-    ['Valor financiado', moeda(financiado)]
+    ['Valor financiado', moeda(financiado), 'text-sm font-bold text-green-700', 'font-semibold text-green-700']
   ]
 
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-xs">
-      {linhas.map(([rotulo, valorLinha, classe]) => (
+      {linhas.map(([rotulo, valorLinha, classe, classeRotulo]) => (
         <div key={rotulo} className="contents">
-          <dt className="text-gray-500">{rotulo}</dt>
+          <dt className={classeRotulo ?? 'text-gray-500'}>{rotulo}</dt>
           <dd className={`truncate ${classe ?? 'text-gray-800'}`}>{valorLinha}</dd>
         </div>
       ))}
