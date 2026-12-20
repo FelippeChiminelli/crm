@@ -3,6 +3,7 @@ import type { FiSimulacao, ResultadoSimulacao } from '../../types'
 import { aprovadasPorParcela, linhasComparativo } from '../../utils/comparativo'
 import { moeda, percentual } from '../../utils/formatacao'
 import { resultadoDe } from '../../utils/situacao'
+import { valorFinanciadoDoCard } from '../../utils/valorFinanciado'
 import type { LogosPdf } from './logosBancos'
 
 /** 'cliente' omite retorno, tabela, seguros, tarifas e as observações do banco; 'interna' mostra tudo. */
@@ -73,7 +74,7 @@ export function secaoBanco(simulacao: FiSimulacao, nome: string, versao: VersaoP
   const resultado = resultadoDe(simulacao)
   if (!resultado) return []
   const aprovado = resultado.status === 'aprovado'
-  const corpo = aprovado ? corpoAprovado(resultado, versao) : corpoReprovado(resultado, versao)
+  const corpo = aprovado ? corpoAprovado(resultado, versao, simulacao.banco) : corpoReprovado(resultado, versao)
 
   return {
     table: {
@@ -114,8 +115,8 @@ function corpoReprovado(resultado: ResultadoSimulacao, versao: VersaoPdf): Conte
   return [{ text: motivo, color: COR.suave }]
 }
 
-function corpoAprovado(resultado: ResultadoSimulacao, versao: VersaoPdf): Content[] {
-  const blocos: Content[] = [{ columns: [parcelas(resultado), dados(resultado, versao)], columnGap: 16 }]
+function corpoAprovado(resultado: ResultadoSimulacao, versao: VersaoPdf, banco: string): Content[] {
+  const blocos: Content[] = [{ columns: [parcelas(resultado), dados(resultado, versao, banco)], columnGap: 16 }]
   if (versao === 'interna') {
     const seguros = resultado.seguros ?? []
     const tarifas = resultado.tarifas ?? []
@@ -157,12 +158,12 @@ function parcelas(resultado: ResultadoSimulacao): Column {
   }
 }
 
-function dados(resultado: ResultadoSimulacao, versao: VersaoPdf): Column {
+function dados(resultado: ResultadoSimulacao, versao: VersaoPdf, banco: string): Column {
   const taxa = faixa(resultado.taxa_mensal, resultado.taxa_anual)
   const cet = faixa(resultado.cet_mensal, resultado.cet_anual)
   const itens: [string, string][] = [
     ['Entrada', moeda(resultado.entrada)],
-    ['Valor financiado', moeda(resultado.valor_financiado ?? resultado.valor_liberado)]
+    ['Valor financiado', moeda(valorFinanciadoDoCard(banco, resultado, resultado.valor_veiculo, resultado.entrada))]
   ]
   if (taxa) itens.push(['Taxa', taxa])
   if (cet) itens.push(['CET', cet])

@@ -3,6 +3,7 @@ import { ArrowPathIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outl
 import type { FiSimulacao, ResultadoSimulacao } from '../types'
 import { cronometro, moeda } from '../utils/formatacao'
 import { avisoCodigoDe, emAndamento, opcoesVersaoDe, pedindoCodigo, resultadoDe, seloDe, temDetalhes } from '../utils/situacao'
+import { valorFinanciadoDoCard } from '../utils/valorFinanciado'
 import { CaixaErro } from './CaixaErro'
 import { CodigoAcesso } from './CodigoAcesso'
 import { DetalhesResultado } from './DetalhesResultado'
@@ -85,7 +86,7 @@ function Resumo({ simulacao, resultado }: { simulacao: FiSimulacao; resultado: R
   const negociacao = simulacao.entrada.negociacao
   const valor = resultado?.valor_veiculo ?? negociacao.valor_veiculo
   const entrada = resultado?.entrada ?? negociacao.entrada ?? null
-  const financiado = resultado?.valor_financiado ?? (entrada ? String(Number(valor) - Number(entrada)) : null)
+  const financiado = valorFinanciadoDoCard(simulacao.banco, resultado, valor, entrada)
 
   const linhas: [string, string, string?, string?][] = [
     ['Veículo', resultado?.veiculo ?? negociacao.placa],
