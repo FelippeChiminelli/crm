@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowPathIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 import type { FiSimulacao, ResultadoSimulacao } from '../types'
 import { cronometro, moeda } from '../utils/formatacao'
+import { corDaRegua, mensagemSemCorDaRegua, seloDaRegua } from '../utils/corRegua'
 import { avisoCodigoDe, emAndamento, opcoesVersaoDe, pedindoCodigo, resultadoDe, seloDe, temDetalhes } from '../utils/situacao'
 import { valorFinanciadoDoCard } from '../utils/valorFinanciado'
 import { CaixaErro } from './CaixaErro'
@@ -22,6 +23,9 @@ export function CardBanco({ simulacao, nomeBanco }: CardBancoProps) {
   const selo = seloDe(simulacao)
   const resultado = resultadoDe(simulacao)
   const aprovado = resultado?.status === 'aprovado'
+  const corRegua = aprovado ? corDaRegua(simulacao.banco, resultado?.mensagem) : null
+  const seloRegua = corRegua ? seloDaRegua(corRegua) : null
+  const aviso = mensagemSemCorDaRegua(resultado?.mensagem)
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white">
@@ -30,7 +34,12 @@ export function CardBanco({ simulacao, nomeBanco }: CardBancoProps) {
           <LogoBanco codigo={simulacao.banco} nome={nomeBanco} tamanho="sm" />
           <h3 className="font-semibold text-gray-900 truncate">{nomeBanco}</h3>
         </div>
-        <span className={`flex-shrink-0 px-2.5 py-1 text-xs font-semibold rounded-md ${selo.classe}`}>{selo.rotulo}</span>
+        <div className="flex flex-shrink-0 items-center gap-1.5">
+          <span className={`px-2.5 py-1 text-xs font-semibold rounded-md ${selo.classe}`}>{selo.rotulo}</span>
+          {seloRegua && (
+            <span className={`px-2.5 py-1 text-xs font-semibold rounded-md ${seloRegua.classe}`}>{seloRegua.rotulo}</span>
+          )}
+        </div>
       </div>
 
       <div className="px-4 py-3 space-y-3">
@@ -56,10 +65,10 @@ export function CardBanco({ simulacao, nomeBanco }: CardBancoProps) {
         {aprovado && (
           <>
             <OpcoesParcelas parcelas={resultado.parcelas} prazoSelecionado={resultado.prazo_selecionado} />
-            {resultado.mensagem && (
+            {aviso && (
               <p className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
                 <ExclamationTriangleIcon className="h-4 w-4 flex-shrink-0 text-amber-600" />
-                {resultado.mensagem}
+                {aviso}
               </p>
             )}
             {temDetalhes(resultado) ? (
