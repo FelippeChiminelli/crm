@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { escutarSimulacoes, listarSimulacoes } from '../services/fiService'
 import type { FiSimulacao } from '../types'
+import { mesclarSimulacaoAoVivo } from '../utils/quemSimulou'
 import { fiKeys } from './useFiBancos'
 
 export interface LoteSimulacao {
@@ -36,13 +37,13 @@ export function useSimulacoes(leadId?: string, enabled = true) {
         queryClient.setQueryData<FiSimulacao[]>(fiKeys.simulacoes(leadId), (atuais = []) => {
           const anterior = atuais.find((s) => s.id === simulacao.id)
           nova = !anterior
-          const mesclada = { ...simulacao, leads: anterior?.leads ?? simulacao.leads }
+          const mesclada = mesclarSimulacaoAoVivo(anterior, simulacao)
           return [mesclada, ...atuais.filter((s) => s.id !== simulacao.id)].sort(
             (a, b) => instante(b.created_at) - instante(a.created_at)
           )
         })
-        // Simulação nova chega sem o nome do lead; busca de novo para completar.
-        if (nova && !leadId) recarregarLista()
+        // Simulação nova chega sem o nome do lead nem de quem simulou; busca de novo para completar.
+        if (nova) recarregarLista()
       },
       // O lote recém-criado e o cache de 30 s da lista ficam de fora dos eventos; a lista vem de novo.
       recarregarLista

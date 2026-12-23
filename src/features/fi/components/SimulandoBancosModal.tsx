@@ -9,6 +9,7 @@ import { cancelarSimulacao } from '../services/fiService'
 import { cronometro } from '../utils/formatacao'
 import { ordenarResultados } from '../utils/comparativo'
 import { marcarLoteAberto } from '../utils/lotesAbertos'
+import { rotuloResponsavelLead } from '../utils/quemSimulou'
 import { emAndamento } from '../utils/situacao'
 import { CardBanco } from './CardBanco'
 import { ResumoVeiculo } from './ResumoVeiculo'
@@ -46,6 +47,9 @@ export function SimulandoBancosModal({ lote, nomeBanco, onClose }: SimulandoBanc
           <div>
             <h2 className="text-base font-semibold text-gray-900">Simulando bancos</h2>
             <p className="text-sm text-gray-500">{rodando ? 'Aguardando resultados...' : 'Simulação finalizada.'}</p>
+            {lote.simulacoes[0] && (
+              <p className="text-sm text-gray-500">{rotuloResponsavelLead(lote.simulacoes[0], true)}</p>
+            )}
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right">

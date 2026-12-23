@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { LoteSimulacao } from '../hooks/useSimulacoes'
 import { moeda } from '../utils/formatacao'
+import { nomeQuemSimulou, rotuloResponsavelLead } from '../utils/quemSimulou'
 import { seloDe } from '../utils/situacao'
 
 interface LinhaLoteProps {
@@ -20,10 +21,17 @@ export function LinhaLote({ lote, nomeBanco, onAbrir, mostrarLead }: LinhaLotePr
       <div className="flex items-center justify-between gap-2 px-3 pt-3 text-xs text-gray-500">
         <div className="flex items-center gap-2 min-w-0">
           <span>{new Date(lote.criadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span>
+          {primeira && !mostrarLead && (
+            <span className="truncate font-medium text-gray-700">{rotuloResponsavelLead(primeira, false)}</span>
+          )}
           {mostrarLead && primeira && (
-            <Link to={`/leads/${primeira.lead_id}`} className="font-medium text-gray-900 truncate hover:text-primary-600">
-              {primeira.leads?.name ?? 'Lead'}
-            </Link>
+            <>
+              <span className="truncate font-medium text-gray-700">responsável: {nomeQuemSimulou(primeira)}</span>
+              <span>-</span>
+              <Link to={`/leads/${primeira.lead_id}`} className="truncate font-medium text-gray-900 hover:text-primary-600">
+                lead: {primeira.leads?.name ?? 'Lead'}
+              </Link>
+            </>
           )}
         </div>
         {negociacao && (

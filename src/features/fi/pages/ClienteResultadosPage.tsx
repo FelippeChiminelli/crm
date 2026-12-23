@@ -8,6 +8,7 @@ import { useSimulacoes } from '../hooks/useSimulacoes'
 import { ordenarResultados } from '../utils/comparativo'
 import { estadoNovaSimulacao } from '../utils/novaSimulacao'
 import { formatarNascimento, mascararCpf } from '../utils/formatacao'
+import { nomeQuemSimulou } from '../utils/quemSimulou'
 import { resultadoDe } from '../utils/situacao'
 import { CardBanco } from '../components/CardBanco'
 import { ExportarPdfModal } from '../components/ExportarPdfModal'
@@ -72,6 +73,7 @@ export default function ClienteResultadosPage() {
             <Link to={`/leads/${primeira.lead_id}`} className="text-lg font-semibold text-gray-900 hover:text-primary-600">
               {primeira.leads?.name ?? 'Lead'}
             </Link>
+            <p className="text-sm text-gray-500">responsável: {nomeQuemSimulou(primeira)}</p>
             <p className="text-sm text-gray-500">CPF: {mascararCpf(negociacao?.cpf ?? '')}</p>
             <p className="text-sm text-gray-500">Nascimento: {formatarNascimento(negociacao?.data_nascimento)}</p>
             <p className="text-sm text-gray-500">Observações: {negociacao?.observacoes || 'Sem observações'}</p>

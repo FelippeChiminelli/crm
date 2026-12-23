@@ -2,7 +2,7 @@ import { supabase } from '../../../services/supabaseClient'
 import type { FiBanco, FiCredencial, FiSimulacao, Negociacao } from '../types'
 
 const COLUNAS_SIMULACAO =
-  'id, lote_id, lead_id, banco, status, entrada, resultado, erro, erro_tipo, iniciado_em, concluido_em, created_at'
+  'id, lote_id, lead_id, profile_id, banco, status, entrada, resultado, erro, erro_tipo, iniciado_em, concluido_em, created_at'
 
 function falhou(error: { message: string } | null): void {
   if (error) throw new Error(error.message)
@@ -78,7 +78,7 @@ export async function listarSimulacoes(leadId?: string): Promise<FiSimulacao[]> 
   for (let inicio = 0; ; inicio += PAGINA_SIMULACOES) {
     let query = supabase
       .from('fi_simulacoes')
-      .select(`${COLUNAS_SIMULACAO}, leads(name, phone)`)
+      .select(`${COLUNAS_SIMULACAO}, leads(name, phone), profiles(full_name)`)
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
       .range(inicio, inicio + PAGINA_SIMULACOES - 1)
