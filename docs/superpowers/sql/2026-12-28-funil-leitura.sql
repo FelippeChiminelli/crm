@@ -73,7 +73,7 @@ values (
 on conflict (unica) do nothing;
 
 select cron.schedule('funil-conversas', '*/10 * * * *',
-  $$select public.funil_registrar_conversas(now() - interval '3 hours', now() + interval '1 minute')$$);
+  $$select public.funil_registrar_conversas(now() - interval '30 minutes', now() + interval '1 minute')$$);
 -- 3h em Brasília: cobre mensagens que chegaram com atraso
 select cron.schedule('funil-conversas-atrasadas', '0 6 * * *',
   $$select public.funil_registrar_conversas(now() - interval '3 days', now())$$);

@@ -126,7 +126,7 @@ própria e nenhuma outra.
 
 **Por quê:** contar direto em `chat_messages` levou de 6 a 21 segundos em uma loja grande.
 
-- `pg_cron` a cada 10 minutos processa as últimas 3 horas (0,2 s na medição).
+- `pg_cron` a cada 10 minutos processa os últimos 30 minutos.
 - Uma rotina de madrugada reprocessa 3 dias, para cobrir mensagens que chegaram atrasadas.
 - Carga inicial dos últimos 6 meses, em lotes de 2 dias a cada minuto. O mês atual carrega logo;
   os anteriores, fora do horário comercial. Até o mês ficar completo, a tela mostra "Calculando histórico".
