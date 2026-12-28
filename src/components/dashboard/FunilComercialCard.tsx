@@ -45,9 +45,9 @@ export function FunilComercialCard() {
               {funil && !funil.ve_loja ? 'Seus números no mês' : 'Volume de cada etapa no mês e conversão entre elas'}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-shrink-0 flex-wrap gap-2">
             {funil?.ve_loja && (
-              <select aria-label="Vendedor" className={seletor} value={vendedor} onChange={e => setVendedor(e.target.value)}>
+              <select aria-label="Vendedor" className={`${seletor} max-w-[11rem] truncate`} value={vendedor} onChange={e => setVendedor(e.target.value)}>
                 <option value="">Toda a loja</option>
                 {funil.vendedores.map(v => (
                   <option key={v.id} value={v.id}>{v.nome || 'Sem nome'}</option>
@@ -68,7 +68,7 @@ export function FunilComercialCard() {
             </button>
           </div>
         ) : isLoading || !funil ? (
-          <div className="h-[420px] animate-pulse rounded-lg bg-gray-100 lg:h-28" role="status" aria-label="Carregando funil" />
+          <div className="h-[420px] animate-pulse rounded-lg bg-gray-100 md:h-28" role="status" aria-label="Carregando funil" />
         ) : (
           <div className={isPlaceholderData ? 'opacity-50 transition-opacity' : 'transition-opacity'} aria-busy={isPlaceholderData}>
             <Etapas funil={funil} />
@@ -83,7 +83,7 @@ function Etapas({ funil }: { funil: FunilComercial }) {
   const etapas = montarEtapas(funil)
   return (
     <>
-      <div className="flex flex-col lg:flex-row lg:items-stretch">
+      <div className="flex flex-col md:flex-row md:items-stretch">
         {etapas.map((etapa, i) => (
           <Fragment key={etapa.id}>
             {i > 0 && <Passagem de={etapas[i - 1]} para={etapa} />}
@@ -103,12 +103,12 @@ function Etapas({ funil }: { funil: FunilComercial }) {
 function Passagem({ de, para }: { de: EtapaFunil; para: EtapaFunil }) {
   return (
     <div
-      className="flex items-center justify-center gap-1 py-1 text-primary-700 lg:w-16 lg:flex-col lg:gap-0 lg:py-0"
+      className="flex items-center justify-center gap-1 py-1 text-primary-700 md:w-12 md:flex-col md:gap-0 md:py-0 lg:w-16"
       title={`Conversão de ${de.nome.toLowerCase()} para ${para.nome.toLowerCase()}`}
     >
       <span className="text-sm font-semibold">{formatarTaxa(para.taxa)}</span>
-      <ChevronDownIcon className="h-4 w-4 text-gray-400 lg:hidden" />
-      <ChevronRightIcon className="hidden h-4 w-4 text-gray-400 lg:block" />
+      <ChevronDownIcon className="h-4 w-4 text-gray-400 md:hidden" />
+      <ChevronRightIcon className="hidden h-4 w-4 text-gray-400 md:block" />
     </div>
   )
 }
@@ -116,7 +116,7 @@ function Passagem({ de, para }: { de: EtapaFunil; para: EtapaFunil }) {
 function Etapa({ etapa, volumes }: { etapa: EtapaFunil; volumes: FunilComercial['volumes'] }) {
   const { isAdmin } = useAuthContext()
   return (
-    <div className="min-w-0 flex-1 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 text-center lg:py-4">
+    <div className="min-w-0 flex-1 rounded-lg border border-gray-100 bg-gray-50 px-2 py-2.5 text-center md:py-4">
       <p className="text-xs font-medium text-gray-600">{etapa.nome}</p>
       {etapa.situacao === 'ok' ? (
         <p className="mt-0.5 text-xl font-bold text-gray-900 sm:text-2xl">{etapa.total.toLocaleString('pt-BR')}</p>
@@ -132,7 +132,7 @@ function Etapa({ etapa, volumes }: { etapa: EtapaFunil; volumes: FunilComercial[
       )}
       {etapa.id === 'visitas' && volumes.visitas_agendadas > 0 && (
         <p className="mt-0.5 text-xs text-gray-500">
-          de {volumes.visitas_agendadas.toLocaleString('pt-BR')} agendadas ({formatarTaxa(comparecimento(volumes))})
+          de {volumes.visitas_agendadas.toLocaleString('pt-BR')} {volumes.visitas_agendadas === 1 ? 'agendada' : 'agendadas'} ({formatarTaxa(comparecimento(volumes))})
         </p>
       )}
     </div>
