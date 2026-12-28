@@ -1,5 +1,7 @@
 import { useDashboardLogic } from '../hooks/useDashboardLogic'
-import { DashboardStats, DashboardAlerts } from '../components'
+import { useIsLojaVeiculo } from '../hooks/useIsLojaVeiculo'
+import { DashboardStats } from '../components'
+import { FunilComercialCard } from '../components/dashboard/FunilComercialCard'
 import { LeadMetricsPanel } from '../components/dashboard/LeadMetricsPanel'
 import { MainLayout } from '../components/layout/MainLayout'
 import { BrandLoader } from '../components/ui/BrandLoader'
@@ -10,7 +12,8 @@ import {
 } from '@heroicons/react/24/outline'
 
 export default function DashboardPage() {
-  const { centralData, notifications, allLeads, pipelines, loading, error } = useDashboardLogic()
+  const { centralData, allLeads, pipelines, loading, error } = useDashboardLogic()
+  const isLojaVeiculo = useIsLojaVeiculo()
 
   if (loading) {
     return (
@@ -66,25 +69,23 @@ export default function DashboardPage() {
                     <BellAlertIcon className="w-5 h-5 text-indigo-600" />
                     <h1 className="text-base sm:text-lg lg:text-xl font-bold text-gray-900">Central Geral</h1>
                   </div>
-                  <p className="text-[10px] sm:text-xs lg:text-sm text-gray-600 hidden sm:block">Página operacional com alertas e próximos passos</p>
+                  <p className="text-[10px] sm:text-xs lg:text-sm text-gray-600 hidden sm:block">Resumo da operação e leads por etapa</p>
                 </div>
               </div>
             </div>
+
+            {isLojaVeiculo && (
+              <div className="mb-2 sm:mb-3">
+                <FunilComercialCard />
+              </div>
+            )}
 
             {/* Estatísticas Principais */}
             <div className="mb-2 sm:mb-3">
               <DashboardStats centralData={centralData} />
             </div>
 
-            {/* Duas colunas com scroll independente */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-3 lg:h-[calc(100vh-280px)]">
-              <div className="lg:overflow-y-auto lg:pr-1 scrollbar-auto-hide">
-                <DashboardAlerts notifications={notifications} />
-              </div>
-              <div className="lg:overflow-y-auto lg:pr-1 scrollbar-auto-hide">
-                <LeadMetricsPanel leads={allLeads} pipelines={pipelines} />
-              </div>
-            </div>
+            <LeadMetricsPanel leads={allLeads} pipelines={pipelines} />
           </div>
         </div>
       </div>
