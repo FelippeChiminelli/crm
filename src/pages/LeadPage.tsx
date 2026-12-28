@@ -170,8 +170,10 @@ export default function LeadPage() {
       showSuccess('Lead marcado como venda concluída!')
       setShowSaleModal(false)
       await data.reload()
+      return true
     } catch (err) {
       showError('Erro ao marcar como vendido', err instanceof Error ? err.message : '')
+      return false
     }
   }
 
@@ -225,9 +227,9 @@ export default function LeadPage() {
           onMarkAsLost={() => setShowLossModal(true)}
           onReactivate={handleReactivate}
           onUnmarkSale={handleUnmarkSale}
+          onVisitaRegistrada={recarregarTarefas}
           stages={data.stages}
           pipelines={data.pipelines}
-          onVisitaRegistrada={recarregarTarefas}
         />
 
         {/* Aviso de somente leitura */}
@@ -323,6 +325,8 @@ export default function LeadPage() {
         isOpen={showSaleModal}
         onClose={() => setShowSaleModal(false)}
         onConfirm={handleMarkAsSold}
+        leadId={lead.id}
+        onVisitaRegistrada={recarregarTarefas}
         leadName={lead.name}
         estimatedValue={lead.value}
         users={data.users}

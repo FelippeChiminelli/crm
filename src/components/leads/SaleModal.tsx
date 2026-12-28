@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react'
 import { XMarkIcon, CheckCircleIcon } from '@heroicons/react/24/outline'
 import { ds } from '../../utils/designSystem'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useToastContext } from '../../contexts/ToastContext'
+import { registrarVisitaRealizada } from '../../services/visitaService'
+import { PerguntaVisitaVenda } from '../visitas/PerguntaVisitaVenda'
 
 interface SaleResponsibleUser {
   uuid: string
@@ -11,12 +14,15 @@ interface SaleResponsibleUser {
 interface SaleModalProps {
   isOpen: boolean
   onClose: () => void
+  /** `false` indica que a venda não foi salva (o erro já foi exibido por quem trata). */
   onConfirm: (
     soldValue: number,
     saleNotes: string,
     soldAt: string,
     responsibleUuid?: string
-  ) => Promise<void>
+  ) => Promise<boolean | void>
+  leadId: string
+  onVisitaRegistrada?: () => void | Promise<void>
   leadName: string
   estimatedValue?: number
   isLoading?: boolean
@@ -28,6 +34,8 @@ export function SaleModal({
   isOpen,
   onClose,
   onConfirm,
+  leadId,
+  onVisitaRegistrada,
   leadName,
   estimatedValue,
   isLoading = false,
@@ -39,6 +47,8 @@ export function SaleModal({
   const [soldAt, setSoldAt] = useState<string>('')
   const [responsibleUuid, setResponsibleUuid] = useState<string>('')
   const [error, setError] = useState<string | null>(null)
+  const [dataVisita, setDataVisita] = useState<string | null>(null)
+  const { showWarning } = useToastContext()
 
   // Gerar datetime-local formatado para agora
   const getLocalDateTimeNow = () => {
@@ -67,12 +77,24 @@ export function SaleModal({
       setSoldAt('')
       setResponsibleUuid('')
       setError(null)
+      setDataVisita(null)
     }
   }, [isOpen])
 
   const sortedUsers = [...users].sort((a, b) =>
     (a.full_name || '').localeCompare(b.full_name || '', 'pt-BR')
   )
+
+  // A venda já está salva: uma falha aqui só avisa
+  const salvarVisita = async (data: string) => {
+    try {
+      await registrarVisitaRealizada(leadId, data)
+      await onVisitaRegistrada?.()
+    } catch (err) {
+      console.error('Erro ao registrar a visita da venda:', err)
+      showWarning('Venda salva, mas a visita não foi registrada', 'Registre a visita em Tarefas, no lead.')
+    }
+  }
 
   const handleSubmit = async () => {
     // Validações
@@ -107,12 +129,13 @@ export function SaleModal({
     setError(null)
 
     try {
-      await onConfirm(
+      const vendaSalva = await onConfirm(
         valueNumber,
         saleNotes.trim(),
         soldAtDate.toISOString(),
         responsibleUuid || undefined
       )
+      if (vendaSalva !== false && dataVisita) await salvarVisita(dataVisita)
     } catch (err) {
       console.error('Erro ao confirmar venda:', err)
       setError(err instanceof Error ? err.message : 'Erro ao confirmar venda')
@@ -236,6 +259,8 @@ export function SaleModal({
                 </p>
               </div>
             )}
+
+            <PerguntaVisitaVenda leadId={leadId} dataVenda={soldAt.slice(0, 10)} onChange={setDataVisita} disabled={isLoading} />
 
             {/* Observações */}
             <div>

@@ -1118,6 +1118,7 @@ export default function KanbanPage() {
                 if (autoSaleContext?.resolve) autoSaleContext.resolve(null)
                 setAutoSaleContext(null)
               }}
+              leadId={autoSaleContext.leadId}
               leadName={autoSaleContext.leadName}
               estimatedValue={autoSaleContext.estimatedValue}
               users={empresaUsersList}

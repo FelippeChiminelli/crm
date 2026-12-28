@@ -799,7 +799,7 @@ export function useLeadDetailModal({
     soldAt: string,
     responsibleUuid?: string
   ) => {
-    if (!currentLead) return
+    if (!currentLead) return false
     try {
       setMarkingAsSold(true)
       const { data: updatedLead, error } = await markLeadAsSold(currentLead.id, soldValue, saleNotes, false, soldAt, responsibleUuid)
@@ -811,9 +811,11 @@ export function useLeadDetailModal({
       }
       await loadHistory()
       setShowSaleModal(false)
+      return true
     } catch (err) {
       console.error('Erro ao marcar lead como vendido:', err)
       setError(err instanceof Error ? err.message : 'Erro ao marcar lead como vendido')
+      return false
     } finally {
       setMarkingAsSold(false)
     }

@@ -284,8 +284,8 @@ export function LeadDetailModal(props: LeadDetailModalProps) {
           onMarkAsLost={() => m.setShowLossReasonModal(true)}
           onReactivate={() => m.setShowReactivateModal(true)}
           onUnmarkSale={() => m.setShowUnmarkSaleModal(true)}
-          onClose={onClose}
           onVisitaRegistrada={recarregarTarefas}
+          onClose={onClose}
         />
 
         {/* Conteúdo scrollável */}
@@ -389,6 +389,8 @@ export function LeadDetailModal(props: LeadDetailModalProps) {
           isOpen={m.showSaleModal}
           onClose={() => m.setShowSaleModal(false)}
           onConfirm={m.handleMarkAsSold}
+          leadId={currentLead.id}
+          onVisitaRegistrada={recarregarTarefas}
           leadName={currentLead.name}
           estimatedValue={currentLead.value}
           isLoading={m.markingAsSold}
