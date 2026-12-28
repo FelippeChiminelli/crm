@@ -29,7 +29,9 @@ export function FunilComercialCard() {
     enabled: Boolean(user?.id),
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false
+    refetchOnWindowFocus: false,
+    // Enquanto a carga inicial de conversas roda, a tela se atualiza sozinha
+    refetchInterval: query => (query.state.data?.conversas_prontas === false ? 60 * 1000 : false)
   })
 
   return (
@@ -132,7 +134,9 @@ function Etapa({ etapa, volumes }: { etapa: EtapaFunil; volumes: FunilComercial[
       )}
       {etapa.id === 'visitas' && volumes.visitas_agendadas > 0 && (
         <p className="mt-0.5 text-xs text-gray-500">
-          de {volumes.visitas_agendadas.toLocaleString('pt-BR')} {volumes.visitas_agendadas === 1 ? 'agendada' : 'agendadas'} ({formatarTaxa(comparecimento(volumes))})
+          {etapa.situacao === 'ok' && 'de '}
+          {volumes.visitas_agendadas.toLocaleString('pt-BR')} {volumes.visitas_agendadas === 1 ? 'agendada' : 'agendadas'}
+          {etapa.situacao === 'ok' && ` (${formatarTaxa(comparecimento(volumes))})`}
         </p>
       )}
     </div>
