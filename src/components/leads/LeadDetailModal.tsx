@@ -115,6 +115,11 @@ export function LeadDetailModal(props: LeadDetailModalProps) {
 
   const activeId = sections.some(s => s.id === activeSection) ? activeSection : 'info'
 
+  const recarregarTarefas = async () => {
+    await m.loadLeadTasksData()
+    await m.loadHistory()
+  }
+
   // O balão de chat dispara a conversa em vez de trocar a seção exibida
   const handleSelectSection = (id: string) => {
     if (id === 'chat') {
@@ -279,6 +284,7 @@ export function LeadDetailModal(props: LeadDetailModalProps) {
           onReactivate={() => m.setShowReactivateModal(true)}
           onUnmarkSale={() => m.setShowUnmarkSaleModal(true)}
           onClose={onClose}
+          onVisitaRegistrada={recarregarTarefas}
         />
 
         {/* Conteúdo scrollável */}
@@ -344,10 +350,7 @@ export function LeadDetailModal(props: LeadDetailModalProps) {
             m.setSelectedTaskForEdit(null)
           }}
           onSubmit={m.handleEditTaskSubmit}
-          onRefresh={async () => {
-            await m.loadLeadTasksData()
-            await m.loadHistory()
-          }}
+          onRefresh={recarregarTarefas}
           onDelete={m.isAdmin ? m.handleDeleteTask : undefined}
         />
 

@@ -8,6 +8,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline'
 import type { Lead, Pipeline, Stage } from '../../../types'
+import { RegistrarVisitaButton } from '../../visitas/RegistrarVisitaButton'
 
 interface LeadPageHeaderProps {
   lead: Lead
@@ -21,6 +22,7 @@ interface LeadPageHeaderProps {
   onMarkAsLost: () => void
   onReactivate: () => void
   onUnmarkSale: () => void
+  onVisitaRegistrada: () => void | Promise<void>
   stages: Stage[]
   pipelines: Pipeline[]
 }
@@ -37,6 +39,7 @@ export function LeadPageHeader({
   onMarkAsLost,
   onReactivate,
   onUnmarkSale,
+  onVisitaRegistrada,
   stages,
   pipelines,
 }: LeadPageHeaderProps) {
@@ -143,6 +146,7 @@ export function LeadPageHeader({
                       <PencilIcon className="w-4 h-4" />
                       <span className="hidden sm:inline">Editar</span>
                     </button>
+                    <RegistrarVisitaButton leadId={lead.id} leadName={lead.name} onRegistrada={onVisitaRegistrada} />
                     <button
                       onClick={onMarkAsSold}
                       className="p-2 sm:px-3 sm:py-1.5 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-1"

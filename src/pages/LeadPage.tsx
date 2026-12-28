@@ -154,6 +154,10 @@ export default function LeadPage() {
     }
   }
 
+  const recarregarTarefas = async () => {
+    await Promise.all([data.reloadTasks(), data.reloadHistory()])
+  }
+
   // Marcar como vendido
   const handleMarkAsSold = async (
     soldValue: number,
@@ -223,6 +227,7 @@ export default function LeadPage() {
           onUnmarkSale={handleUnmarkSale}
           stages={data.stages}
           pipelines={data.pipelines}
+          onVisitaRegistrada={recarregarTarefas}
         />
 
         {/* Aviso de somente leitura */}

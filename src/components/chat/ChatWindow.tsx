@@ -4,6 +4,7 @@ import type { ChatConversation, UnifiedChatMessage, SendMessageData, SendMessage
 import { SendMessageBar } from './SendMessageBar'
 import { UnifiedChatTimeline } from './UnifiedChatTimeline'
 import { InstanceSendPicker } from './InstanceSendPicker'
+import { RegistrarVisitaButton } from '../visitas/RegistrarVisitaButton'
 import { useChatAutoScroll } from '../../hooks/useChatAutoScroll'
 
 interface ChatWindowProps {
@@ -122,6 +123,7 @@ export function ChatWindow({
             )}
           </p>
         </div>
+        <RegistrarVisitaButton key={selectedConversation.id} leadId={selectedConversation.lead_id} leadName={leadName} />
       </div>
 
       <UnifiedChatTimeline

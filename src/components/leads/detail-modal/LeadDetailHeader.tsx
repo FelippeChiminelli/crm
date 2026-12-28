@@ -10,6 +10,7 @@ import {
   ArrowTopRightOnSquareIcon,
 } from '@heroicons/react/24/outline'
 import type { Lead } from '../../../types'
+import { RegistrarVisitaButton } from '../../visitas/RegistrarVisitaButton'
 
 interface LeadDetailHeaderProps {
   lead: Lead
@@ -27,6 +28,7 @@ interface LeadDetailHeaderProps {
   onMarkAsLost: () => void
   onReactivate: () => void
   onUnmarkSale: () => void
+  onVisitaRegistrada: () => void | Promise<void>
   onClose: () => void
 }
 
@@ -42,7 +44,7 @@ export function LeadDetailHeader(props: LeadDetailHeaderProps) {
   const {
     lead, isInitialLoading, isEditing, isReadOnly, showEdit,
     canNavigatePrevious, canNavigateNext, onNavigatePrevious, onNavigateNext,
-    onOpenPage, onEdit, onMarkAsSold, onMarkAsLost, onReactivate, onUnmarkSale, onClose,
+    onOpenPage, onEdit, onMarkAsSold, onMarkAsLost, onReactivate, onUnmarkSale, onVisitaRegistrada, onClose,
   } = props
 
   const showActions = !isInitialLoading && !isEditing && !isReadOnly
@@ -87,6 +89,7 @@ export function LeadDetailHeader(props: LeadDetailHeaderProps) {
                 <span className="hidden sm:inline">Editar</span>
               </button>
             )}
+            <RegistrarVisitaButton leadId={lead.id} leadName={lead.name} onRegistrada={onVisitaRegistrada} />
             <button onClick={onMarkAsSold} className="p-2 sm:px-2.5 sm:py-1.5 text-xs font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 active:bg-green-800 transition-colors touch-manipulation flex items-center gap-1" title="Marcar como venda concluída">
               <CheckCircleIcon className="w-4 h-4" />
               <span className="hidden sm:inline">Vendido</span>
