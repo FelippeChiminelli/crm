@@ -76,7 +76,8 @@ o resultado é 60 visitas, 200 simulações, 400 conversas e 800 leads.
    com ao menos 5 vendas e 30 registros na etapa, e se ela tiver ao menos tantos registros quanto vendas.
 3. **Estimativa padrão**, a partir da etapa seguinte (conversas partem dos leads, se eles têm histórico): lead→conversa 50%, conversa→simulação 50%, simulação→visita 30%, visita→venda 1/3.
 
-A tela marca com "≈" as etapas estimadas. No começo, é normal que as visitas usem a referência,
+A tela marca com "≈" as etapas estimadas e mostra em cada taxa "padrão", "histórico" (só quando as
+duas etapas da passagem têm histórico) ou "ajustada". No começo, é normal que as visitas usem a referência,
 porque o histórico delas é fraco.
 
 **Ritmo e gargalo**

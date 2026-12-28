@@ -44,6 +44,21 @@ describe('planejarMeta', () => {
   })
 })
 
+describe('origem das taxas', () => {
+  const taxas = (h: FunilComercial[], manuais?: TaxasManuais) => planejarMeta(10, h, manuais).map(e => e.origemTaxa)
+  it('sem histórico todas são padrão', () => {
+    assert.deepEqual(taxas([]), [null, 'padrao', 'padrao', 'padrao', 'padrao'])
+  })
+  it('só é histórico quando as duas etapas têm registro', () => {
+    assert.deepEqual(taxas([mes({ leads: 500, conversas: 400, vendas: 10 })]), [null, 'historico', 'padrao', 'padrao', 'padrao'])
+    const completo = mes({ leads: 500, conversas: 400, simulacoes: 100, visitas: 50, vendas: 10 })
+    assert.deepEqual(taxas([completo]), [null, 'historico', 'historico', 'historico', 'historico'])
+  })
+  it('taxa do gestor prevalece', () => {
+    assert.deepEqual(taxas([], { vendas: 0.5 }), [null, 'padrao', 'padrao', 'padrao', 'gestor'])
+  })
+})
+
 describe('ritmo', () => {
   it('fração do mês em Brasília', () => {
     assert.equal(fracaoDoMes('2026-12-01', new Date('2026-12-28T12:00:00Z')), 28 / 31)

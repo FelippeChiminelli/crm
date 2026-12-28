@@ -14,11 +14,17 @@ import {
   mesesDoHistorico,
   planejarMeta,
   type EtapaMeta,
+  type OrigemTaxa,
   type PassagemId,
   type TaxasManuais
 } from '../../utils/funilMeta'
 
 const seletor = 'rounded-md border border-gray-300 bg-white py-1.5 pl-2 pr-8 text-xs sm:text-sm text-gray-700 focus:border-primary-500 focus:ring-primary-500'
+const ORIGEM_TAXA: Record<OrigemTaxa, { rotulo: string; explicacao: string; cor: string }> = {
+  padrao: { rotulo: 'padrão', explicacao: 'Taxa padrão: a loja ainda não tem registro suficiente nesta passagem', cor: 'text-gray-500' },
+  historico: { rotulo: 'histórico', explicacao: 'Calculada pelos últimos 3 meses fechados da loja', cor: 'text-green-700' },
+  gestor: { rotulo: 'ajustada', explicacao: 'Taxa definida pelo gestor para este mês', cor: 'text-blue-700' }
+}
 const numero = (n: number) => n.toLocaleString('pt-BR')
 
 /** Funil da meta: quanto fazer em cada etapa para vender o que a loja quer no mês. */
@@ -232,6 +238,7 @@ function Plano({ plano, mes, realizado, taxas, aoMudarTaxas }: PlanoProps) {
 
 function Passagem({ etapa, taxas, aoMudarTaxas }: { etapa: EtapaMeta } & Pick<PlanoProps, 'taxas' | 'aoMudarTaxas'>) {
   const id = etapa.id as PassagemId
+  const origem = etapa.origemTaxa && ORIGEM_TAXA[etapa.origemTaxa]
   return (
     <div className="flex items-center justify-center gap-1 py-1 text-primary-700 md:w-14 md:flex-col md:gap-0 md:py-0 lg:w-16">
       {aoMudarTaxas ? (
@@ -247,9 +254,10 @@ function Passagem({ etapa, taxas, aoMudarTaxas }: { etapa: EtapaMeta } & Pick<Pl
           }}
         />
       ) : (
-        <span className="text-sm font-semibold" title={etapa.taxaManual ? 'Taxa definida pelo gestor' : undefined}>
-          {formatarTaxa(etapa.taxa)}{etapa.taxaManual && '*'}
-        </span>
+        <span className="text-sm font-semibold">{formatarTaxa(etapa.taxa)}</span>
+      )}
+      {origem && (
+        <span className={`text-[11px] leading-tight ${origem.cor}`} title={origem.explicacao}>{origem.rotulo}</span>
       )}
       <ChevronDownIcon className="h-4 w-4 text-gray-400 md:hidden" />
       <ChevronRightIcon className="hidden h-4 w-4 text-gray-400 md:block" />

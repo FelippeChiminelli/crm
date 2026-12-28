@@ -5,6 +5,7 @@ import { hojeLocal } from './visita'
 export type PassagemId = Exclude<EtapaFunilId, 'leads'>
 export type TaxasManuais = Partial<Record<PassagemId, number>>
 export type OrigemEtapa = 'meta' | 'historico' | 'estimativa'
+export type OrigemTaxa = 'padrao' | 'historico' | 'gestor'
 
 export interface EtapaMeta {
   id: EtapaFunilId
@@ -13,7 +14,8 @@ export interface EtapaMeta {
   origem: OrigemEtapa
   /** Conversão da etapa anterior para esta; null em leads */
   taxa: number | null
-  taxaManual: boolean
+  /** `historico` só quando as duas etapas da passagem têm histórico; null em leads */
+  origemTaxa: OrigemTaxa | null
 }
 
 const ORDEM = ETAPAS_FUNIL.map(etapa => etapa.id)
@@ -70,13 +72,18 @@ export function planejarMeta(vendas: number, historico: FunilComercial[], taxasM
     necessario[id] = necessario[seguinte] / taxas[seguinte]
   }
 
-  return ETAPAS_FUNIL.map(({ id, nome }) => ({
+  const origemDaTaxa = (id: PassagemId, anterior: EtapaFunilId): OrigemTaxa => {
+    if (taxasManuais[id] !== undefined) return 'gestor'
+    return origem[id] === 'estimativa' || origem[anterior] === 'estimativa' ? 'padrao' : 'historico'
+  }
+
+  return ETAPAS_FUNIL.map(({ id, nome }, i) => ({
     id,
     nome,
     necessario: Math.round(necessario[id]),
     origem: origem[id],
     taxa: id === 'leads' ? null : taxas[id],
-    taxaManual: id !== 'leads' && taxasManuais[id] !== undefined
+    origemTaxa: id === 'leads' ? null : origemDaTaxa(id, ORDEM[i - 1])
   }))
 }
 
