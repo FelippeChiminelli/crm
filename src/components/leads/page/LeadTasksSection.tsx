@@ -11,6 +11,7 @@ import { updateTask, deleteTask } from '../../../services/taskService'
 import type { Task } from '../../../types'
 import { useAuthContext } from '../../../contexts/AuthContext'
 import { VisitaConfirmacao } from '../../visitas/VisitaConfirmacao'
+import { formatDueDateTimePTBR } from '../../../utils/date'
 import { useDeleteConfirmation } from '../../../hooks/useDeleteConfirmation'
 
 interface LeadTasksSectionProps {
@@ -34,15 +35,6 @@ const STATUS_LABELS: Record<string, string> = {
   concluida: 'Concluída',
   cancelada: 'Cancelada',
   atrasada: 'Atrasada',
-}
-
-function formatDate(iso: string | undefined | null): string {
-  if (!iso) return ''
-  try {
-    return new Date(iso).toLocaleDateString('pt-BR')
-  } catch {
-    return iso
-  }
 }
 
 export function LeadTasksSection({ tasks, leadId, pipelineId, onReload }: LeadTasksSectionProps) {
@@ -113,7 +105,7 @@ export function LeadTasksSection({ tasks, leadId, pipelineId, onReload }: LeadTa
                       {task.due_date && (
                         <span className="text-[10px] text-gray-400 flex items-center gap-0.5">
                           <ClockIcon className="w-3 h-3" />
-                          {formatDate(task.due_date)}
+                          {formatDueDateTimePTBR(task.due_date, task.due_time)}
                         </span>
                       )}
                     </div>
