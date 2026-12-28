@@ -16,6 +16,7 @@ import type {
 import SecureLogger from '../utils/logger'
 import { isCobrancaTaskTypeStorageName } from '../utils/taskTypeDisplay'
 import { logTaskEvent, logTaskRescheduled } from './leadHistoryService'
+import { isOverdueLocal } from '../utils/date'
 
 /**
  * Serviço para gerenciamento de tarefas e atividades
@@ -605,6 +606,8 @@ export const rescheduleTask = async (id: string, data: RescheduleTaskData): Prom
   const updatePayload: UpdateTaskData = {
     due_date: newDueDate,
     due_time: newDueTime,
+    // O banco só marca como atrasada; sem isto, a tarefa remarcada seguiria atrasada
+    ...(existing.status === 'atrasada' && !isOverdueLocal(newDueDate, newDueTime) ? { status: 'pendente' as const } : {}),
   }
 
   const { data: result, error } = await supabase
