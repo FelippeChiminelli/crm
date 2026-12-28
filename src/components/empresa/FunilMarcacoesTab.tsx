@@ -83,8 +83,8 @@ export function FunilMarcacoesTab() {
         <div>
           <h3 className="text-lg font-semibold text-gray-900">Marcações do funil</h3>
           <p className="mt-1 text-sm text-gray-600">
-            Indique o que cada etapa significa no funil comercial. As etapas e os cards não mudam. Leads, conversas,
-            simulações do F&I e vendas já são contados automaticamente.
+            Opcional. Leads, conversas, simulações do F&I, tarefas de visita e vendas já são contados automaticamente.
+            Marque uma etapa só se quiser que a entrada do lead nela também conte. As etapas e os cards não mudam.
           </p>
         </div>
         {sugestoes.length > 0 && (

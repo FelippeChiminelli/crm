@@ -49,10 +49,11 @@ Cada lead conta **no máximo uma vez por etapa em cada mês**.
 
 ### Etapa "não configurada"
 
-Aparece no lugar do número, com atalho para as marcações, quando a etapa está zerada no mês e:
+Aparece no lugar do número, com atalho para as marcações, só em **Simulações**, quando está zerada no
+mês e a loja não tem o módulo F&I nem etapa marcada `simulacao`.
 
-- **Simulações:** a loja não tem o módulo F&I nem etapa marcada `simulacao`;
-- **Visitas:** a loja não tem etapa marcada `visita_realizada` nem tarefa de visita no mês.
+Visitas nunca exigem marcação: são medidas pelas tarefas de visita, e a marcação é um complemento
+opcional. Sem registro, a etapa mostra zero.
 
 A passagem que envolve uma etapa não configurada mostra "—".
 

@@ -9,7 +9,6 @@ function funil(volumes: Partial<FunilComercial['volumes']> = {}, resto: Partial<
     volumes: { leads: 800, conversas: 400, simulacoes: 200, visitas_agendadas: 80, visitas: 60, vendas: 20, ...volumes },
     conversas_prontas: true,
     simulacoes_configuradas: true,
-    visitas_configuradas: true,
     vendedores: [],
     ...resto
   }
@@ -32,9 +31,9 @@ describe('montarEtapas', () => {
     assert.deepEqual(taxas(f), [null, 0.5, null, null, 20 / 60])
   })
   it('com registro no mês a etapa vale mesmo sem configuração', () => {
-    assert.equal(montarEtapas(funil({ visitas: 1 }, { visitas_configuradas: false }))[3].situacao, 'ok')
+    assert.equal(montarEtapas(funil({ simulacoes: 1 }, { simulacoes_configuradas: false }))[2].situacao, 'ok')
   })
-  it('etapa configurada sem registro mostra zero', () => {
+  it('visitas sem registro mostram zero, sem exigir marcação', () => {
     assert.equal(montarEtapas(funil({ visitas: 0 }))[3].situacao, 'ok')
     assert.equal(taxas(funil({ visitas: 0 }))[3], 0)
   })
@@ -47,6 +46,7 @@ describe('montarEtapas', () => {
 
 describe('comparecimento', () => {
   it('divide realizadas por agendadas', () => assert.equal(comparecimento(funil().volumes), 0.75))
+  it('é nulo com agendadas ainda sem confirmação', () => assert.equal(comparecimento(funil({ visitas: 0 }).volumes), null))
   it('é nulo sem agendadas', () => assert.equal(comparecimento(funil({ visitas: 0, visitas_agendadas: 0 }).volumes), null))
 })
 

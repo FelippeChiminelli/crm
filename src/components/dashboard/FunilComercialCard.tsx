@@ -117,6 +117,7 @@ function Passagem({ de, para }: { de: EtapaFunil; para: EtapaFunil }) {
 
 function Etapa({ etapa, volumes }: { etapa: EtapaFunil; volumes: FunilComercial['volumes'] }) {
   const { isAdmin } = useAuthContext()
+  const presenca = comparecimento(volumes)
   return (
     <div className="min-w-0 flex-1 rounded-lg border border-gray-100 bg-gray-50 px-2 py-2.5 text-center md:py-4">
       <p className="text-xs font-medium text-gray-600">{etapa.nome}</p>
@@ -134,9 +135,9 @@ function Etapa({ etapa, volumes }: { etapa: EtapaFunil; volumes: FunilComercial[
       )}
       {etapa.id === 'visitas' && volumes.visitas_agendadas > 0 && (
         <p className="mt-0.5 text-xs text-gray-500">
-          {etapa.situacao === 'ok' && 'de '}
+          {presenca !== null && 'de '}
           {volumes.visitas_agendadas.toLocaleString('pt-BR')} {volumes.visitas_agendadas === 1 ? 'agendada' : 'agendadas'}
-          {etapa.situacao === 'ok' && ` (${formatarTaxa(comparecimento(volumes))})`}
+          {presenca !== null && ` (${formatarTaxa(presenca)})`}
         </p>
       )}
     </div>

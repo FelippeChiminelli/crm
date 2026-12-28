@@ -16,7 +16,6 @@ export interface FunilComercial {
   /** O pré-cálculo de conversas já cobre o mês inteiro */
   conversas_prontas: boolean
   simulacoes_configuradas: boolean
-  visitas_configuradas: boolean
   vendedores: { id: string; nome: string | null }[]
 }
 
@@ -50,8 +49,8 @@ function dividir(parte: number, todo: number): number | null {
 function situacaoDaEtapa(id: EtapaFunilId, funil: FunilComercial): SituacaoEtapa {
   if (id === 'conversas' && !funil.conversas_prontas) return 'calculando'
   if (funil.volumes[id] > 0) return 'ok'
+  // Visitas vêm das tarefas de visita, que toda loja tem: zero é zero, sem exigir marcação
   if (id === 'simulacoes' && !funil.simulacoes_configuradas) return 'nao_configurada'
-  if (id === 'visitas' && !funil.visitas_configuradas) return 'nao_configurada'
   return 'ok'
 }
 
@@ -70,9 +69,9 @@ export function montarEtapas(funil: FunilComercial): EtapaFunil[] {
   })
 }
 
-/** Realizadas ÷ agendadas no mês; null sem visita agendada. */
+/** Realizadas ÷ agendadas no mês; null sem nenhuma realizada, pois pode só faltar confirmar. */
 export function comparecimento({ visitas, visitas_agendadas }: FunilComercial['volumes']): number | null {
-  return dividir(visitas, visitas_agendadas)
+  return visitas > 0 ? dividir(visitas, visitas_agendadas) : null
 }
 
 /** 0.333 vira "33%"; abaixo de 10% mantém uma casa ("1,2%"). */
