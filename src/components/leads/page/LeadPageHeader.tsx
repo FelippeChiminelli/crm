@@ -146,7 +146,7 @@ export function LeadPageHeader({
                       <PencilIcon className="w-4 h-4" />
                       <span className="hidden sm:inline">Editar</span>
                     </button>
-                    <RegistrarVisitaButton leadId={lead.id} leadName={lead.name} onRegistrada={onVisitaRegistrada} />
+                    <RegistrarVisitaButton leadId={lead.id} leadName={lead.name} onRegistrada={onVisitaRegistrada} tamanho="text-sm sm:px-3" />
                     <button
                       onClick={onMarkAsSold}
                       className="p-2 sm:px-3 sm:py-1.5 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-1"
