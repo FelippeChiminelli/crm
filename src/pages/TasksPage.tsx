@@ -700,6 +700,7 @@ export default function TasksPage() {
                 onEditTask={handleEditTask}
                 onDeleteTask={canDeleteTasks ? handleDeleteTask : undefined}
                 getResponsibleName={getResponsibleName}
+                onVisitaRespondida={loadTasks}
                 selectedIds={selectionMode ? bulk.selectedIds : undefined}
                 onToggleSelect={selectionMode ? bulk.toggleSelect : undefined}
               />
@@ -768,6 +769,7 @@ export default function TasksPage() {
                   onEditTask={handleEditTask}
                   onDeleteTask={canDeleteTasks ? handleDeleteTask : undefined}
                   getResponsibleName={getResponsibleName}
+                  onVisitaRespondida={loadTasks}
                   selectedIds={selectionMode ? bulk.selectedIds : undefined}
                   onToggleSelect={selectionMode ? bulk.toggleSelect : undefined}
                   onSelectAllPage={selectionMode ? handleSelectAllPage : undefined}

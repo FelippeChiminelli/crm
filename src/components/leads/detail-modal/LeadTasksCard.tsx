@@ -6,12 +6,14 @@ import {
 import type { Task } from '../../../types'
 import { formatDueDateTimePTBR } from '../../../utils/date'
 import { SectionCard } from './SectionCard'
+import { VisitaConfirmacao } from '../../visitas/VisitaConfirmacao'
 
 interface LeadTasksCardProps {
   tasks: Task[]
   loadingTasks: boolean
   onNewTask: () => void
   onOpenTask: (task: Task) => void
+  onVisitaRespondida: () => void | Promise<void>
 }
 
 const STATUS_BADGE: Record<string, { label: string; className: string }> = {
@@ -23,7 +25,7 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
 }
 
 export function LeadTasksCard(props: LeadTasksCardProps) {
-  const { tasks, loadingTasks, onNewTask, onOpenTask } = props
+  const { tasks, loadingTasks, onNewTask, onOpenTask, onVisitaRespondida } = props
 
   const actions = (
     <button
@@ -65,6 +67,7 @@ export function LeadTasksCard(props: LeadTasksCardProps) {
                     Vencimento: {formatDueDateTimePTBR(task.due_date, task.due_time)}
                   </p>
                 )}
+                <VisitaConfirmacao task={task} onRespondida={onVisitaRespondida} onRemarcar={() => onOpenTask(task)} className="mt-2" />
               </div>
             )
           })

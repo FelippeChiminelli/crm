@@ -160,6 +160,7 @@ export function LeadDetailModal(props: LeadDetailModalProps) {
             loadingTasks={m.loadingTasks}
             onNewTask={() => m.setShowNewTaskModal(true)}
             onOpenTask={m.openEditTask}
+            onVisitaRespondida={recarregarTarefas}
           />
         )
       case 'procura':

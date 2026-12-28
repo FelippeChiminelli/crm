@@ -8,6 +8,7 @@ interface TasksListProps {
   onEditTask: (task: Task) => void
   onDeleteTask?: (taskId: string) => Promise<void>
   getResponsibleName: (assignedTo?: string) => string
+  onVisitaRespondida: () => void | Promise<void>
   selectedIds?: Set<string>
   onToggleSelect?: (id: string) => void
   onSelectAllPage?: (selected: boolean) => void
@@ -22,6 +23,7 @@ export function TasksList({
   onEditTask,
   onDeleteTask,
   getResponsibleName,
+  onVisitaRespondida,
   selectedIds,
   onToggleSelect,
   onSelectAllPage
@@ -34,6 +36,7 @@ export function TasksList({
         onEditTask={onEditTask}
         onDeleteTask={onDeleteTask}
         getResponsibleName={getResponsibleName}
+        onVisitaRespondida={onVisitaRespondida}
         selectedIds={selectedIds}
         onToggleSelect={onToggleSelect}
         onSelectAllPage={onSelectAllPage}
@@ -47,6 +50,7 @@ export function TasksList({
       onEditTask={onEditTask}
       onDeleteTask={onDeleteTask}
       getResponsibleName={getResponsibleName}
+      onVisitaRespondida={onVisitaRespondida}
       selectedIds={selectedIds}
       onToggleSelect={onToggleSelect}
     />

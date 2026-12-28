@@ -25,6 +25,7 @@ import { LeadDetailModal } from '../leads/LeadDetailModal'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatTaskTypeName } from '../../utils/taskTypeDisplay'
 import { rescheduleTask } from '../../services/taskService'
+import { VisitaConfirmacao } from '../visitas/VisitaConfirmacao'
 import { TaskRescheduleForm } from './TaskRescheduleForm'
 import type { RescheduleFormData } from './TaskRescheduleForm'
 import { TaskRescheduleHistory } from './TaskRescheduleHistory'
@@ -462,6 +463,14 @@ export default function EditTaskModal({
 
           {!isEditing && !isRescheduling ? (
             <div className="space-y-4 lg:space-y-6">
+              <VisitaConfirmacao
+                task={task}
+                onRespondida={async () => {
+                  await onRefresh?.()
+                  onClose()
+                }}
+                onRemarcar={() => setIsRescheduling(true)}
+              />
               {/* Seção: Informações Básicas */}
               <div className={`rounded-lg p-3 lg:p-4 ${isEditing ? 'bg-orange-50' : 'bg-gray-50'}`}>
                 <h4 className="text-sm font-semibold text-gray-900 mb-3 lg:mb-4 flex items-center gap-2">

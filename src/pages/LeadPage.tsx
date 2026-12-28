@@ -304,7 +304,7 @@ export default function LeadPage() {
                   tasks={data.tasks}
                   leadId={lead.id}
                   pipelineId={lead.pipeline_id}
-                  onReload={data.reloadTasks}
+                  onReload={recarregarTarefas}
                 />
 
                 <LeadConversationsSection

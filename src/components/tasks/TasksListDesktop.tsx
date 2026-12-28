@@ -7,12 +7,14 @@ import {
 } from '@heroicons/react/24/outline'
 import type { Task } from '../../types'
 import { formatDueDateTimePTBR, isOverdueLocal } from '../../utils/date'
+import { VisitaConfirmacao } from '../visitas/VisitaConfirmacao'
 
 interface TasksListDesktopProps {
   tasks: Task[]
   onEditTask: (task: Task) => void
   onDeleteTask?: (taskId: string) => Promise<void>
   getResponsibleName: (assignedTo?: string) => string
+  onVisitaRespondida: () => void | Promise<void>
   selectedIds?: Set<string>
   onToggleSelect?: (id: string) => void
   onSelectAllPage?: (selected: boolean) => void
@@ -27,6 +29,7 @@ export function TasksListDesktop({
   onEditTask, 
   onDeleteTask, 
   getResponsibleName,
+  onVisitaRespondida,
   selectedIds,
   onToggleSelect,
   onSelectAllPage
@@ -153,6 +156,7 @@ export function TasksListDesktop({
                         )}
                       </div>
                     )}
+                    <VisitaConfirmacao task={task} onRespondida={onVisitaRespondida} onRemarcar={() => onEditTask(task)} className="mt-2" />
                   </div>
                 </div>
               </div>

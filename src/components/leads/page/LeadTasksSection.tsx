@@ -10,6 +10,7 @@ import EditTaskModal from '../../tasks/EditTaskModal'
 import { updateTask, deleteTask } from '../../../services/taskService'
 import type { Task } from '../../../types'
 import { useAuthContext } from '../../../contexts/AuthContext'
+import { VisitaConfirmacao } from '../../visitas/VisitaConfirmacao'
 import { useDeleteConfirmation } from '../../../hooks/useDeleteConfirmation'
 
 interface LeadTasksSectionProps {
@@ -90,8 +91,8 @@ export function LeadTasksSection({ tasks, leadId, pipelineId, onReload }: LeadTa
             const isDone = task.status === 'concluida' || task.status === 'cancelada'
 
             return (
+              <div key={task.id}>
               <button
-                key={task.id}
                 onClick={() => setEditingTask(task)}
                 className="w-full text-left p-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors"
               >
@@ -119,6 +120,8 @@ export function LeadTasksSection({ tasks, leadId, pipelineId, onReload }: LeadTa
                   </div>
                 </div>
               </button>
+              <VisitaConfirmacao task={task} onRespondida={onReload} onRemarcar={() => setEditingTask(task)} className="mt-1" />
+              </div>
             )
           })}
         </div>

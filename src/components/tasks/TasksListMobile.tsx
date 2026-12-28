@@ -7,6 +7,7 @@ import {
 } from '@heroicons/react/24/outline'
 import type { Task } from '../../types'
 import { formatDueDateTimePTBR, isOverdueLocal } from '../../utils/date'
+import { VisitaConfirmacao } from '../visitas/VisitaConfirmacao'
 import { cn } from '../../utils/designSystem'
 
 interface TasksListMobileProps {
@@ -14,6 +15,7 @@ interface TasksListMobileProps {
   onEditTask: (task: Task) => void
   onDeleteTask?: (taskId: string) => Promise<void>
   getResponsibleName: (assignedTo?: string) => string
+  onVisitaRespondida: () => void | Promise<void>
   selectedIds?: Set<string>
   onToggleSelect?: (id: string) => void
 }
@@ -27,6 +29,7 @@ export function TasksListMobile({
   onEditTask, 
   onDeleteTask, 
   getResponsibleName,
+  onVisitaRespondida,
   selectedIds,
   onToggleSelect
 }: TasksListMobileProps) {
@@ -200,6 +203,8 @@ export function TasksListMobile({
                 </div>
               )}
             </div>
+
+            <VisitaConfirmacao task={task} onRespondida={onVisitaRespondida} onRemarcar={() => onEditTask(task)} className="mb-3" />
 
             {/* Ações */}
             <div className="flex items-center gap-2 pt-3 border-t border-gray-100">
