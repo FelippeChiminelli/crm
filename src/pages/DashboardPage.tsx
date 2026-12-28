@@ -15,19 +15,7 @@ export default function DashboardPage() {
   const { centralData, allLeads, pipelines, loading, error } = useDashboardLogic()
   const isLojaVeiculo = useIsLojaVeiculo()
 
-  if (loading) {
-    return (
-      <MainLayout>
-        <div className={ds.page()}>
-          <div className="h-full flex items-center justify-center">
-            <BrandLoader variant="inline" size="lg" text="Carregando dashboard..." />
-          </div>
-        </div>
-      </MainLayout>
-    )
-  }
-
-  if (error) {
+  if (error && !loading) {
     return (
       <MainLayout>
         <div className={ds.page()}>
@@ -80,12 +68,20 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* Estatísticas Principais */}
-            <div className="mb-2 sm:mb-3">
-              <DashboardStats centralData={centralData} />
-            </div>
+            {/* O funil acima tem carregamento próprio e não espera os leads */}
+            {loading ? (
+              <div className="flex min-h-[50vh] items-center justify-center">
+                <BrandLoader variant="inline" size="lg" text="Carregando dashboard..." />
+              </div>
+            ) : (
+              <>
+                <div className="mb-2 sm:mb-3">
+                  <DashboardStats centralData={centralData} />
+                </div>
 
-            <LeadMetricsPanel leads={allLeads} pipelines={pipelines} />
+                <LeadMetricsPanel leads={allLeads} pipelines={pipelines} />
+              </>
+            )}
           </div>
         </div>
       </div>
