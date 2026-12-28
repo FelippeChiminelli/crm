@@ -15,6 +15,7 @@ import { ManageCustomFieldsList } from '../components/leads/ManageCustomFieldsMo
 import { LeadRoutingTab } from '../components/empresa/LeadRoutingTab'
 import { LossReasonsTab } from '../components/empresa/LossReasonsTab'
 import { OriginOptionsTab } from '../components/empresa/OriginOptionsTab'
+import { FunilMarcacoesTab } from '../components/empresa/FunilMarcacoesTab'
 import { AgenteSdrTab } from '../components/empresa/AgenteSdrTab'
 import { NotificationSettingsTab } from '../components/empresa/notifications/NotificationSettingsTab'
 import { EmpresaSidebar, getEmpresaTabItem, type EmpresaTab } from '../components/empresa/EmpresaSidebar'
@@ -367,6 +368,14 @@ export default function EmpresaAdminPageSimplified() {
               <div className={ds.card()}>
                 <div className="p-3 lg:p-4">
                   <OriginOptionsTab />
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'funilMarcacoes' && (
+              <div className={ds.card()}>
+                <div className="p-3 lg:p-4">
+                  <FunilMarcacoesTab />
                 </div>
               </div>
             )}

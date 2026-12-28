@@ -6,6 +6,7 @@ import {
   AdjustmentsHorizontalIcon,
   XCircleIcon,
   MapPinIcon,
+  FunnelIcon,
   ChatBubbleLeftRightIcon,
   BoltIcon,
   CpuChipIcon,
@@ -18,6 +19,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon
 } from '@heroicons/react/24/outline'
+import { useIsLojaVeiculo } from '../../hooks/useIsLojaVeiculo'
 
 export type EmpresaTab =
   | 'overview'
@@ -27,6 +29,7 @@ export type EmpresaTab =
   | 'customFields'
   | 'lossReasons'
   | 'originOptions'
+  | 'funilMarcacoes'
   | 'whatsapps'
   | 'automations'
   | 'agente'
@@ -41,6 +44,7 @@ export interface EmpresaTabItem {
   name: string
   description: string
   icon: typeof BuildingOfficeIcon
+  somenteLojaVeiculo?: boolean
 }
 
 interface EmpresaTabSection {
@@ -63,7 +67,8 @@ export const empresaTabSections: EmpresaTabSection[] = [
       { id: 'routing', name: 'Roteamento de Leads', description: 'Distribuição automática de leads', icon: ArrowsRightLeftIcon },
       { id: 'customFields', name: 'Campos Personalizados', description: 'Configurar campos', icon: AdjustmentsHorizontalIcon },
       { id: 'lossReasons', name: 'Motivos de Perda', description: 'Gerenciar motivos de perda', icon: XCircleIcon },
-      { id: 'originOptions', name: 'Origens', description: 'Restringir origens permitidas nos leads', icon: MapPinIcon }
+      { id: 'originOptions', name: 'Origens', description: 'Restringir origens permitidas nos leads', icon: MapPinIcon },
+      { id: 'funilMarcacoes', name: 'Marcações do funil', description: 'Etapas que contam no funil comercial', icon: FunnelIcon, somenteLojaVeiculo: true }
     ]
   },
   {
@@ -108,6 +113,7 @@ export function EmpresaSidebar({
   onMobileClose
 }: EmpresaSidebarProps) {
   const showLabel = !isCollapsed || isMobileOpen
+  const isLojaVeiculo = useIsLojaVeiculo()
 
   return (
     <aside
@@ -155,7 +161,7 @@ export function EmpresaSidebar({
               </p>
             )}
             <div className="space-y-1">
-              {section.items.map((item) => (
+              {section.items.filter(item => !item.somenteLojaVeiculo || isLojaVeiculo).map((item) => (
                 <SidebarItem
                   key={item.id}
                   item={item}
