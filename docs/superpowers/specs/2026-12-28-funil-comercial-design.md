@@ -59,21 +59,24 @@ A passagem que envolve uma etapa não configurada mostra "—".
 
 ## Planejador de meta
 
-O gestor informa a meta de vendas do mês. O cálculo volta etapa por etapa:
+Fica no bloco `FunilMetaCard`, logo abaixo do funil, com mês próprio (anterior, atual e os dois
+próximos). O gestor informa a meta de vendas e o cálculo volta etapa por etapa.
 
-`necessário(etapa) = necessário(etapa seguinte) ÷ taxa da passagem`
+Cada etapa parte de quantos registros a loja faz **por venda**, e não do encadeamento das taxas.
+Encadeando, uma etapa sem histórico distorcia as outras: em uma loja real, 30 vendas pediriam cerca de 620
+leads, mas a loja faz 1 venda a cada 75 leads, ou seja, precisa de uns 2.250.
 
 O arredondamento é só na exibição, para o mais próximo. Com 20 vendas e as taxas de referência,
 o resultado é 60 visitas, 200 simulações, 400 conversas e 800 leads.
 
 **Origem de cada taxa, nesta ordem:**
 
-1. **Definida pelo gestor** para o mês.
-2. **Histórico da loja:** soma dos últimos 3 meses fechados. Só vale se a etapa de origem tiver ao
-   menos 30 registros, a de destino ao menos 5, e a taxa for de até 100%.
-3. **Referência:** lead→conversa 50%, conversa→simulação 50%, simulação→visita 30%, visita→venda 1/3.
+1. **Definida pelo gestor** para o mês. Recalcula a passagem e todas as etapas antes dela.
+2. **Histórico da loja:** registros da etapa ÷ vendas, somando os últimos 3 meses fechados. Só vale
+   com ao menos 5 vendas e 30 registros na etapa, e se ela tiver ao menos tantos registros quanto vendas.
+3. **Estimativa padrão**, a partir da etapa seguinte (conversas partem dos leads, se eles têm histórico): lead→conversa 50%, conversa→simulação 50%, simulação→visita 30%, visita→venda 1/3.
 
-A tela sempre diz de onde veio cada taxa. No começo, é normal que as visitas usem a referência,
+A tela marca com "≈" as etapas estimadas. No começo, é normal que as visitas usem a referência,
 porque o histórico delas é fraco.
 
 **Ritmo e gargalo**
@@ -113,10 +116,10 @@ As tabelas têm `empresa_id` e RLS de isolamento por empresa no padrão atual. S
 | `profile_id` | uuid | nulo = meta da loja |
 | `vendas` | integer not null | maior que zero |
 | `taxas` | jsonb not null default `{}` | só as taxas alteradas pelo gestor |
-| `updated_by`, `updated_at` | uuid, timestamptz | |
+| `updated_at` | timestamptz | |
 
-Único: `(empresa_id, mes, profile_id)` com `nulls not distinct`. Admin lê todas; vendedor lê a
-própria e nenhuma outra.
+Único: `(empresa_id, mes, profile_id)` com `nulls not distinct`. Admin e quem tem
+permissão de Analytics leem todas; o vendedor lê só a própria.
 
 ### `funil_conversas_mes` (pré-cálculo)
 
@@ -140,8 +143,8 @@ própria e nenhuma outra.
 
 ## Leitura: função `funil_comercial(p_mes date, p_vendedor uuid default null)`
 
-Retorna em um JSON os volumes por etapa, visitas agendadas, etapas não configuradas e, na entrega 3,
-volumes dos 3 meses anteriores e a meta. O cálculo do planejador fica no front, em funções puras.
+Retorna em um JSON os volumes por etapa, visitas agendadas e etapas não configuradas. Os 3 meses do
+histórico usam a mesma função, só quando há meta, e ficam em cache por horas na tela. O cálculo do planejador fica no front, em funções puras.
 
 É `security definer`, porque o vendedor não enxerga simulações feitas por colegas para leads dele.
 Por isso, a própria função garante o acesso:
@@ -161,10 +164,9 @@ Só admin define metas e marcações.
 
 Bloco `FunilComercialCard` logo abaixo do cabeçalho, acima dos números atuais:
 
-- seletor de mês, meta, vendidos e quanto falta;
-- as 5 etapas com realizado / necessário e a taxa entre elas; no celular, na vertical;
+- seletor de mês;
+- as 5 etapas com o volume e a taxa entre elas; no celular, na vertical;
 - visitas agendadas e comparecimento, em texto menor;
-- frase do gargalo, com quanto falta para o ritmo e para a meta;
 - filtro por vendedor, para quem vê a loja.
 
 Carrega separado do resto da página. Se falhar, mostra o erro e "Tentar novamente" só no bloco.
@@ -172,10 +174,11 @@ Carrega separado do resto da página. Se falhar, mostra o erro e "Tentar novamen
 As dicas (`DashboardAlerts`) saem da tela, e os leads por etapa ocupam a largura toda. O cartão
 "Total de Alertas" continua. **Já implementado junto com esta spec.**
 
-### Modal "Meta do mês"
+### Funil da meta (`FunilMetaCard`)
 
-Campo de vendas, taxas editáveis com a origem de cada uma, resultado recalculado ao digitar,
-"Voltar para o histórico" por taxa e metas opcionais por vendedor.
+Logo abaixo do funil, sem modal: campo "quer vender X carros", resultado recalculado ao digitar,
+necessário por etapa com realizado e quanto falta, frase do gargalo, "Ajustar taxas" (em branco volta
+ao automático) e seletor para metas por vendedor. Só admin edita.
 
 ### Analytics > Funil de Conversão
 
