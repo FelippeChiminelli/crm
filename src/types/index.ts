@@ -549,6 +549,7 @@ export interface TaskType {
   icon: string
   empresa_id: string
   active: boolean
+  sistema?: 'visita' | null // Tipo usado por regras do sistema, independente do nome
   created_at: string
 }
 
@@ -571,6 +572,7 @@ export interface Task {
   tags?: string[]
   estimated_hours?: number
   actual_hours?: number
+  visita_resultado?: 'veio' | 'nao_veio' | null
   created_at: string
   updated_at: string
   
@@ -620,6 +622,8 @@ export interface CreateTaskData {
   due_time?: string
   tags?: string[]
   estimated_hours?: number
+  completed_at?: string
+  visita_resultado?: 'veio' | 'nao_veio'
 }
 
 export interface UpdateTaskData {
@@ -636,6 +640,7 @@ export interface UpdateTaskData {
   tags?: string[]
   estimated_hours?: number
   actual_hours?: number
+  visita_resultado?: 'veio' | 'nao_veio' | null
 }
 
 export interface CreateTaskCommentData {
