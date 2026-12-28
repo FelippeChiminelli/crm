@@ -31,7 +31,7 @@ export interface EtapaFunil {
   taxa: number | null
 }
 
-const ETAPAS: { id: EtapaFunilId; nome: string }[] = [
+export const ETAPAS_FUNIL: { id: EtapaFunilId; nome: string }[] = [
   { id: 'leads', nome: 'Leads' },
   { id: 'conversas', nome: 'Conversas' },
   { id: 'simulacoes', nome: 'Simulações' },
@@ -55,10 +55,10 @@ function situacaoDaEtapa(id: EtapaFunilId, funil: FunilComercial): SituacaoEtapa
 }
 
 export function montarEtapas(funil: FunilComercial): EtapaFunil[] {
-  return ETAPAS.map((etapa, i) => {
+  return ETAPAS_FUNIL.map((etapa, i) => {
     const total = funil.volumes[etapa.id]
     const situacao = situacaoDaEtapa(etapa.id, funil)
-    const anterior = ETAPAS[i - 1]
+    const anterior = ETAPAS_FUNIL[i - 1]
     const calculavel = anterior && situacao === 'ok' && situacaoDaEtapa(anterior.id, funil) === 'ok'
     return {
       ...etapa,
@@ -80,12 +80,17 @@ export function formatarTaxa(taxa: number | null): string {
   return taxa.toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: taxa < 0.1 ? 1 : 0 })
 }
 
+/** "2026-12-01" vira "Dezembro de 2026". */
+export function nomeDoMes(mes: string): string {
+  const nome = new Date(`${mes}T00:00:00Z`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  return nome[0].toUpperCase() + nome.slice(1)
+}
+
 /** Meses (YYYY-MM-01) para o seletor, do atual para trás. */
 export function mesesDoFunil(agora: Date = new Date()): { valor: string; nome: string }[] {
   const [ano, mes] = hojeLocal(agora).split('-').map(Number)
   return Array.from({ length: MESES_DISPONIVEIS }, (_, i) => {
-    const data = new Date(Date.UTC(ano, mes - 1 - i, 1))
-    const nome = data.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-    return { valor: data.toISOString().slice(0, 10), nome: nome[0].toUpperCase() + nome.slice(1) }
+    const valor = new Date(Date.UTC(ano, mes - 1 - i, 1)).toISOString().slice(0, 10)
+    return { valor, nome: nomeDoMes(valor) }
   })
 }

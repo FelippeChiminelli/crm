@@ -2,6 +2,7 @@ import { useDashboardLogic } from '../hooks/useDashboardLogic'
 import { useIsLojaVeiculo } from '../hooks/useIsLojaVeiculo'
 import { DashboardStats } from '../components'
 import { FunilComercialCard } from '../components/dashboard/FunilComercialCard'
+import { FunilMetaCard } from '../components/dashboard/FunilMetaCard'
 import { LeadMetricsPanel } from '../components/dashboard/LeadMetricsPanel'
 import { MainLayout } from '../components/layout/MainLayout'
 import { BrandLoader } from '../components/ui/BrandLoader'
@@ -63,12 +64,13 @@ export default function DashboardPage() {
             </div>
 
             {isLojaVeiculo && (
-              <div className="mb-2 sm:mb-3">
+              <div className="mb-2 space-y-2 sm:mb-3 sm:space-y-3">
                 <FunilComercialCard />
+                <FunilMetaCard />
               </div>
             )}
 
-            {/* O funil acima tem carregamento próprio e não espera os leads */}
+            {/* Os funis acima têm carregamento próprio e não esperam os leads */}
             {loading ? (
               <div className="flex min-h-[50vh] items-center justify-center">
                 <BrandLoader variant="inline" size="lg" text="Carregando dashboard..." />

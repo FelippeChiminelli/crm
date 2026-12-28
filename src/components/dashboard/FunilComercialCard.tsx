@@ -1,9 +1,8 @@
 import { Fragment, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ChevronDownIcon, ChevronRightIcon, FunnelIcon } from '@heroicons/react/24/outline'
 import { useAuthContext } from '../../contexts/AuthContext'
-import { buscarFunilComercial } from '../../services/funilComercialService'
+import { useFunilComercial } from '../../hooks/useFunilComercial'
 import { ds } from '../../utils/designSystem'
 import {
   comparecimento,
@@ -18,21 +17,11 @@ const seletor = 'rounded-md border border-gray-300 bg-white py-1.5 pl-2 pr-8 tex
 
 /** Funil do mês: volume de cada etapa e taxa de conversão entre elas. */
 export function FunilComercialCard() {
-  const { user } = useAuthContext()
   const meses = mesesDoFunil()
   const [mes, setMes] = useState(meses[0].valor)
   const [vendedor, setVendedor] = useState('')
 
-  const { data: funil, isLoading, isError, isPlaceholderData, isFetching, refetch } = useQuery({
-    queryKey: ['funil-comercial', user?.id, mes, vendedor || 'todos'],
-    queryFn: () => buscarFunilComercial(mes, vendedor || null),
-    enabled: Boolean(user?.id),
-    placeholderData: keepPreviousData,
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    // Enquanto a carga inicial de conversas roda, a tela se atualiza sozinha
-    refetchInterval: query => (query.state.data?.conversas_prontas === false ? 60 * 1000 : false)
-  })
+  const { data: funil, isLoading, isError, isPlaceholderData, isFetching, refetch } = useFunilComercial(mes, vendedor)
 
   return (
     <section className={ds.card()} aria-labelledby="funil-comercial-titulo">
