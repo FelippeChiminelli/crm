@@ -75,6 +75,8 @@ const EVENT_TYPES_WITHOUT_ROUND_ROBIN_ACTION = new Set<AutomationRule['event_typ
 
 /** Ações permitidas para o gatilho, na ordem de exibição. */
 export function getAllowedActions(eventType: AutomationRule['event_type']): ActionDefinition[] {
+  // O servidor só executa o rodízio neste gatilho.
+  if (eventType === 'lead_not_contacted') return ACTIONS.filter(action => action.value === 'assign_round_robin')
   const allowsLeadOutcome = !EVENT_TYPES_WITHOUT_MARK_LEAD_ACTIONS.has(eventType)
   return ACTIONS.filter(action => {
     switch (action.value) {

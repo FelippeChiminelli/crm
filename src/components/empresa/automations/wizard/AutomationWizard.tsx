@@ -43,7 +43,7 @@ export function AutomationWizard({ rule, lookups, onClose, onSaved }: Automation
 
   const stepIssues = useMemo(() => {
     const conditionIssues = getConditionIssues(form)
-    const actionIssues = getActionsIssues(actions)
+    const actionIssues = getActionsIssues(actions, form.event_type)
     return [
       triggerPicked ? [] : ['Escolha um gatilho'],
       conditionIssues,

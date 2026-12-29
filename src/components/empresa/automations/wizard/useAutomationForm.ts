@@ -64,11 +64,13 @@ export function useAutomationForm(rule: AutomationRule | null) {
   const setEventType = useCallback((eventType: AutomationRule['event_type']) => {
     setState(prev => {
       if (prev.form.event_type === eventType) return prev
-      return {
-        ...prev,
-        form: { ...prev.form, event_type: eventType, condition: getTrigger(eventType)?.defaultCondition() || {} },
-        actions: sanitizeWhatsAppRecipient(prev.actions, eventType),
+      const form = { ...prev.form, event_type: eventType, condition: getTrigger(eventType)?.defaultCondition() || {} }
+      // Este gatilho só aceita o rodízio e começa desligado, para o gestor ligar quando quiser.
+      if (eventType === 'lead_not_contacted') {
+        return { form: { ...form, active: false }, actions: [{ type: 'assign_round_robin' }], editingIndex: null }
       }
+      const actions = prev.form.event_type === 'lead_not_contacted' ? [] : prev.actions
+      return { ...prev, form, actions: sanitizeWhatsAppRecipient(actions, eventType) }
     })
   }, [])
 

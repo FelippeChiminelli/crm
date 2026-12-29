@@ -204,6 +204,16 @@ export function createConditionFormatter(lookups: AutomationLookups) {
       return parts.length > 0 ? parts.join(' • ') : null
     }
 
+    if (eventType === 'lead_not_contacted') {
+      const parts: string[] = []
+      if (cond.wait_minutes) parts.push(`Sem contato em ${cond.wait_minutes} minutos`)
+      if (cond.max_swaps) parts.push(`Até ${cond.max_swaps} ${cond.max_swaps === 1 ? 'troca' : 'trocas'} por lead`)
+      const scheduleText = formatScheduleWindow(cond.schedule_window)
+      if (scheduleText) parts.push(scheduleText)
+      parts.push(...formatUniversalConditions(cond))
+      return parts.length > 0 ? parts.join(' • ') : null
+    }
+
     if (eventType === 'custom_field_date_reached') {
       const parts: string[] = []
       const fieldIds = cond.field_ids as string[] | undefined
