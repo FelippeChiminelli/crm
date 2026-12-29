@@ -27,7 +27,7 @@ function buildDailyData(leads: Lead[], days: number) {
     d.setDate(d.getDate() - i)
     buckets.push({
       date: d,
-      label: d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }),
+      label: d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
       total: 0
     })
   }
@@ -93,7 +93,7 @@ export function NewLeadsChart({ leads, carregando, erro, aoTentar }: NewLeadsCha
           <div className="mt-2 h-24">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={12} />
+                <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={8} />
                 <Tooltip
                   contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e5e7eb' }}
                   labelStyle={{ fontWeight: 600 }}

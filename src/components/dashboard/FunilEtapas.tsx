@@ -50,7 +50,7 @@ interface PassagemProps extends Pick<FunilEtapasProps, 'taxas' | 'aoMudarTaxas'>
 function Passagem({ nome, feita, meta, taxas, aoMudarTaxas }: PassagemProps) {
   const origem = meta?.origemTaxa && ORIGEM_TAXA[meta.origemTaxa]
   return (
-    <div className="flex items-center justify-center gap-1.5 py-1.5 text-center md:w-16 md:flex-shrink-0 md:flex-col md:gap-0 md:py-0 lg:w-20">
+    <div className="flex items-center justify-center gap-1.5 py-1 text-center md:w-16 md:flex-shrink-0 md:flex-col md:gap-0 md:py-0 lg:w-20">
       {feita && (
         <span className="text-sm font-semibold text-primary-700" title={`Conversão do mês para ${nome.toLowerCase()}`}>
           {formatarTaxa(feita.taxa)}
@@ -95,7 +95,7 @@ function CampoTaxa({ rotulo, valor, automatica, aoMudar }: CampoTaxaProps) {
       inputMode="decimal"
       autoComplete="off"
       placeholder={formatarTaxa(automatica)}
-      className="w-14 rounded border border-gray-300 px-1 py-1 text-center text-xs text-gray-900 focus:border-primary-500 focus:ring-primary-500"
+      className="w-16 rounded border border-gray-300 px-1 py-2 text-center md:w-14 md:py-1 text-xs text-gray-900 focus:border-primary-500 focus:ring-primary-500"
       value={texto}
       onChange={e => {
         const novo = e.target.value.replace(/[^\d,.]/g, '').slice(0, 5)
@@ -120,18 +120,20 @@ function Etapa({ nome, feita, meta, volumes }: EtapaProps) {
   const presenca = volumes ? comparecimento(volumes) : null
   const necessario = meta && `${meta.origem === 'estimativa' ? '≈ ' : ''}${numero(meta.necessario)}`
   return (
-    <div className="min-w-0 flex-1 rounded-lg border border-gray-100 bg-gray-50 px-2 py-2.5 text-center md:py-3">
-      <p className="text-xs font-medium text-gray-600">{nome}</p>
-
-      {!feita ? (
-        <p className="mt-0.5 text-xl font-bold text-gray-900 sm:text-2xl">{necessario ?? '—'}</p>
-      ) : feita.situacao === 'ok' ? (
-        <p className="mt-0.5 text-xl font-bold text-gray-900 sm:text-2xl">{numero(feita.total)}</p>
-      ) : (
-        <p className="mt-1 text-sm text-gray-500">
-          {feita.situacao === 'calculando' ? 'Calculando histórico' : 'Não configurada'}
-        </p>
-      )}
+    <div className="min-w-0 flex-1 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 md:px-2 md:py-3 md:text-center">
+      {/* No celular, nome e número ficam na mesma linha para o funil caber na tela */}
+      <div className="flex items-baseline justify-between gap-2 md:block">
+        <p className="text-sm font-medium text-gray-600 md:text-xs">{nome}</p>
+        {!feita ? (
+          <p className="text-xl font-bold text-gray-900 md:mt-0.5 md:text-2xl">{necessario ?? '—'}</p>
+        ) : feita.situacao === 'ok' ? (
+          <p className="text-xl font-bold text-gray-900 md:mt-0.5 md:text-2xl">{numero(feita.total)}</p>
+        ) : (
+          <p className="text-sm text-gray-500 md:mt-1">
+            {feita.situacao === 'calculando' ? 'Calculando histórico' : 'Não configurada'}
+          </p>
+        )}
+      </div>
 
       {feita?.situacao === 'nao_configurada' && isAdmin && (
         <Link to="/admin?tab=funilMarcacoes" className="text-xs font-medium text-primary-600 hover:underline">
@@ -157,19 +159,21 @@ function Progresso({ feita, meta, necessario }: { feita: EtapaFunil; meta: Etapa
   return (
     <>
       {medida && (
-        <div className="mx-auto mt-1.5 h-1.5 max-w-[8rem] overflow-hidden rounded-full bg-gray-200">
+        <div className="mt-1 h-1.5 md:mx-auto md:mt-1.5 md:max-w-[8rem] overflow-hidden rounded-full bg-gray-200">
           <div
             className={`h-full rounded-full ${falta <= 0 ? 'bg-green-500' : 'bg-primary-500'}`}
             style={{ width: `${meta.necessario > 0 ? Math.min(100, (feita.total / meta.necessario) * 100) : 0}%` }}
           />
         </div>
       )}
-      <p className="mt-1 text-xs text-gray-600">Meta {necessario}</p>
-      {medida && (
-        <p className={`text-xs ${falta <= 0 ? 'font-medium text-green-700' : 'text-gray-500'}`}>
-          {falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltam'} ${numero(falta)}` : 'Atingida'}
-        </p>
-      )}
+      <div className="mt-1 flex justify-between gap-2 text-xs md:block">
+        <p className="text-gray-600">Meta {necessario}</p>
+        {medida && (
+          <p className={falta <= 0 ? 'font-medium text-green-700' : 'text-gray-500'}>
+            {falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltam'} ${numero(falta)}` : 'Atingida'}
+          </p>
+        )}
+      </div>
     </>
   )
 }

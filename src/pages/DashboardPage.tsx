@@ -16,7 +16,7 @@ export default function DashboardPage() {
     <MainLayout>
       <div className={ds.page()}>
         <div className="w-full max-w-full overflow-x-hidden">
-          <div className="w-full space-y-2 p-2 sm:space-y-3 sm:p-3 lg:p-4">
+          <div className="w-full space-y-2 p-2 pb-24 sm:space-y-3 sm:p-3 sm:pb-24 lg:p-4">
             <div className={ds.card()}>
               <div className="flex items-center gap-2 p-2 sm:p-3 lg:px-4">
                 <HomeIcon className="h-5 w-5 text-primary-600" />

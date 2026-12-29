@@ -7,19 +7,22 @@ import {
 } from '@heroicons/react/24/outline'
 import type { Task } from '../../types'
 import { ds } from '../../utils/designSystem'
+import { situacaoDoPrazo } from '../../utils/prazo'
 
 interface TasksStatsProps {
   tasks: Task[]
 }
 
 export function TasksStats({ tasks }: TasksStatsProps) {
-  // Calcular estatísticas
+  // Mesma regra do filtro da lista: prazo vencido conta como atrasada, não como pendente
+  const situacoes = tasks.map(task => (situacaoDoPrazo(task) === 'atrasada' ? 'atrasada' : task.status))
+  const quantas = (status: Task['status']) => situacoes.filter(s => s === status).length
   const stats = {
     total: tasks.length,
-    pendente: tasks.filter(task => task.status === 'pendente').length,
-    em_andamento: tasks.filter(task => task.status === 'em_andamento').length,
-    concluida: tasks.filter(task => task.status === 'concluida').length,
-    atrasada: tasks.filter(task => task.status === 'atrasada').length,
+    pendente: quantas('pendente'),
+    em_andamento: quantas('em_andamento'),
+    concluida: quantas('concluida'),
+    atrasada: quantas('atrasada'),
   }
 
   const statsData = [

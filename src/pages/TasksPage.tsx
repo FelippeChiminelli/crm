@@ -33,6 +33,9 @@ import { useToastContext } from '../contexts/ToastContext'
 import { useAuthContext } from '../contexts/AuthContext'
 
 export default function TasksPage() {
+  // A Central abre esta página já filtrada (?status=)
+  const [searchParams] = useSearchParams()
+
   // Estado para o modo de visualização
   const [viewMode, setViewMode] = useState<TaskViewMode>(() => {
     const saved = localStorage.getItem('tasks-view-mode')
@@ -40,7 +43,10 @@ export default function TasksPage() {
   })
 
   // Painel de estatísticas colapsável
-  const [statsCollapsed, setStatsCollapsed] = useState<boolean>(() => localStorage.getItem('tasks-stats-collapsed') === '1')
+  const [statsCollapsed, setStatsCollapsed] = useState<boolean>(() =>
+    // Quem chega da Central com um filtro quer ver a lista primeiro
+    searchParams.has('status') || localStorage.getItem('tasks-stats-collapsed') === '1'
+  )
   const toggleStats = () => {
     setStatsCollapsed(prev => {
       const next = !prev
@@ -71,8 +77,6 @@ export default function TasksPage() {
   const bulk = useBulkTaskActions()
 
   // Estados para filtros e visualização
-  // A Central abre esta página já filtrada (?status=)
-  const [searchParams] = useSearchParams()
   const [filters, setFilters] = useState<TasksFiltersType>({
     searchTerm: '',
     statusFilter: searchParams.get('status') || 'all',
@@ -550,7 +554,7 @@ export default function TasksPage() {
 
   return (
     <MainLayout>
-      <div className="h-full flex flex-col p-3 lg:p-1.5 space-y-3">
+      <div className="h-full flex flex-col overflow-y-auto p-3 pb-24 space-y-3 lg:overflow-visible lg:p-1.5">
         {/* Cabeçalho */}
         <div className={ds.card()}>
           {/* Desktop Header */}
@@ -689,7 +693,7 @@ export default function TasksPage() {
         </div>
 
         {/* Grid/Lista de Tarefas */}
-        <div className={`${ds.card()} flex-1 min-h-0 flex flex-col overflow-hidden p-3 lg:p-0`}>
+        <div className={`${ds.card()} flex flex-shrink-0 flex-col p-3 lg:min-h-0 lg:flex-1 lg:overflow-hidden lg:p-0`}>
           <div 
             className="flex-1 overflow-y-auto overflow-x-auto custom-scrollbar"
             style={{ 

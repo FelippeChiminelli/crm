@@ -18,7 +18,7 @@ import {
 } from '../../utils/funilMeta'
 import { FunilEtapas } from './FunilEtapas'
 
-const seletor = 'rounded-md border border-gray-300 bg-white py-1.5 pl-2 pr-8 text-xs sm:text-sm text-gray-700 focus:border-primary-500 focus:ring-primary-500'
+const seletor = 'rounded-md border border-gray-300 bg-white py-2 pl-2 pr-8 sm:py-1.5 text-xs sm:text-sm text-gray-700 focus:border-primary-500 focus:ring-primary-500'
 const numero = (n: number) => n.toLocaleString('pt-BR')
 
 /** Funil do mês: o que foi feito em cada etapa e quanto falta para a meta de vendas. */
@@ -65,16 +65,17 @@ export function FunilCard() {
           </div>
           <div className="flex flex-shrink-0 flex-wrap gap-2">
             {veLoja && (
-              <select aria-label="Vendedor" className={`${seletor} max-w-[11rem] truncate`} value={vendedor} onChange={e => setVendedor(e.target.value)}>
+              <select aria-label="Vendedor" className={`${seletor} min-w-0 flex-grow basis-32 truncate sm:max-w-[11rem] sm:flex-none sm:basis-auto`} value={vendedor} onChange={e => setVendedor(e.target.value)}>
                 <option value="">Toda a loja</option>
                 {base.data?.vendedores.map(v => (
                   <option key={v.id} value={v.id}>{v.nome || 'Sem nome'}</option>
                 ))}
               </select>
             )}
-            <select aria-label="Mês" className={seletor} value={mes} onChange={e => setMes(e.target.value)}>
-              {futuros.map(m => <option key={m} value={m}>{nomeDoMes(m)}</option>)}
-              {passados.map(m => <option key={m.valor} value={m.valor}>{m.nome}</option>)}
+            <select aria-label="Mês" className={`${seletor} min-w-0 flex-grow basis-[10.5rem] sm:flex-none sm:basis-auto`} value={mes} onChange={e => setMes(e.target.value)}>
+              {[...futuros, ...passados.map(m => m.valor)].map(m => (
+                <option key={m} value={m}>{nomeDoMes(m).replace(' de ', ' ')}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -85,7 +86,7 @@ export function FunilCard() {
             aoTentar={() => { if (base.isError) base.refetch(); if (funil.isError) funil.refetch() }}
           />
         ) : !base.data || (!futuro && !realizado) ? (
-          <div className="h-[420px] animate-pulse rounded-lg bg-gray-100 md:h-40" role="status" aria-label="Carregando funil" />
+          <div className="h-[30rem] animate-pulse rounded-lg bg-gray-100 md:h-40" role="status" aria-label="Carregando funil" />
         ) : (
           <div className={trocando ? 'opacity-50 transition-opacity' : 'transition-opacity'} aria-busy={trocando}>
             {erroMeta && (
@@ -174,21 +175,24 @@ function FunilComMeta({ mes, mesAtual, alvo, realizado, meta, podeEditar }: Funi
               inputMode="numeric"
               autoComplete="off"
               placeholder="30"
-              className="w-20 rounded-md border border-gray-300 px-2 py-1.5 text-center text-base font-semibold text-gray-900 focus:border-primary-500 focus:ring-primary-500"
+              className="w-16 rounded-md sm:w-20 border border-gray-300 px-2 py-1.5 text-center text-base font-semibold text-gray-900 focus:border-primary-500 focus:ring-primary-500"
               value={texto}
               onChange={e => setTexto(e.target.value.replace(/\D/g, '').slice(0, 4))}
             />
           ) : (
             <strong id="funil-meta-vendas" className="text-base text-gray-900">{numero(vendas)}</strong>
           )}
-          <span>{vendas === 1 ? 'carro' : 'carros'} em {nomeDoMes(mes).toLowerCase()}</span>
+          <span>
+            {vendas === 1 ? 'carro' : 'carros'}
+            <span className="hidden sm:inline"> em {nomeDoMes(mes).toLowerCase()}</span>
+          </span>
           {podeEditar && mudou && (
             <button type="submit" className={ds.button('primary')} disabled={salvar.isPending}>
               {salvar.isPending ? 'Salvando...' : temMeta ? 'Salvar meta' : 'Remover meta'}
             </button>
           )}
           {podeEditar && plano && (
-            <button type="button" className="text-xs font-medium text-primary-600 hover:underline" onClick={() => setAjustando(v => !v)}>
+            <button type="button" className="min-h-[44px] text-xs font-medium text-primary-600 hover:underline sm:min-h-0" onClick={() => setAjustando(v => !v)}>
               {ajustando ? 'Fechar ajuste' : 'Ajustar taxas'}
             </button>
           )}
