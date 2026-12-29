@@ -41,6 +41,7 @@ const statusOptions = [
   { value: 'concluida', label: '✅ Concluídas' },
   { value: 'cancelada', label: '❌ Canceladas' },
   { value: 'atrasada', label: '⚠️ Atrasadas' },
+  { value: 'vence_hoje', label: '📅 Vencem hoje' },
 ]
 
 const priorityOptions = [

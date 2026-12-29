@@ -1,23 +1,20 @@
 import { useMemo, useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card'
-import {
-  UserGroupIcon,
-  ArrowTrendingUpIcon,
-  ArrowTrendingDownIcon
-} from '@heroicons/react/24/outline'
+import { UserGroupIcon } from '@heroicons/react/24/outline'
 import {
   BarChart,
   Bar,
   XAxis,
-  YAxis,
   Tooltip,
-  ResponsiveContainer,
-  CartesianGrid
+  ResponsiveContainer
 } from 'recharts'
 import type { Lead } from '../../types'
+import { ds } from '../../utils/designSystem'
 
 interface NewLeadsChartProps {
   leads: Lead[]
+  carregando: boolean
+  erro: boolean
+  aoTentar: () => void
 }
 
 function buildDailyData(leads: Lead[], days: number) {
@@ -46,15 +43,7 @@ function buildDailyData(leads: Lead[], days: number) {
   return buckets.map(b => ({ name: b.label, total: b.total }))
 }
 
-function calcGrowth(data: { total: number }[]): number {
-  const half = Math.floor(data.length / 2)
-  const first = data.slice(0, half).reduce((s, d) => s + d.total, 0)
-  const second = data.slice(half).reduce((s, d) => s + d.total, 0)
-  if (first === 0) return second > 0 ? 100 : 0
-  return ((second - first) / first) * 100
-}
-
-export function NewLeadsChart({ leads }: NewLeadsChartProps) {
+export function NewLeadsChart({ leads, carregando, erro, aoTentar }: NewLeadsChartProps) {
   const [days, setDays] = useState(7)
 
   const chartData = useMemo(() => buildDailyData(leads, days), [leads, days])
@@ -64,79 +53,58 @@ export function NewLeadsChart({ leads }: NewLeadsChartProps) {
     [chartData]
   )
 
-  const growth = useMemo(() => calcGrowth(chartData), [chartData])
-  const growthLabel = growth.toFixed(1)
-  const isPositive = growth >= 0
+  const pronto = !carregando && !erro
 
   return (
-    <Card>
-      <CardHeader className="p-2.5 sm:p-4 pb-0 sm:pb-0">
-        <div className="flex items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-1.5 text-[11px] sm:text-sm">
-            <UserGroupIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600" />
-            <span className="hidden sm:inline">Evolução de Leads</span>
-            <span className="sm:hidden">Leads</span>
-            <span className="flex items-center gap-0.5 text-[9px] sm:text-[10px] font-normal">
-              {isPositive ? (
-                <ArrowTrendingUpIcon className="w-3 h-3 text-green-500" />
-              ) : (
-                <ArrowTrendingDownIcon className="w-3 h-3 text-red-500" />
-              )}
-              <span className={isPositive ? 'text-green-600' : 'text-red-600'}>
-                {growthLabel}%
-              </span>
-            </span>
-          </CardTitle>
+    <section className={ds.card()} aria-labelledby="novos-leads-titulo">
+      <div className="p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="novos-leads-titulo" className="flex items-center gap-2 text-sm font-semibold text-gray-900 sm:text-base">
+              <UserGroupIcon className="h-5 w-5 text-blue-600" />
+              Novos leads
+            </h2>
+            {pronto && (
+              <p className="text-xs text-gray-500">
+                {totalPeriod.toLocaleString('pt-BR')} em {days} dias · {chartData[chartData.length - 1].total} hoje
+              </p>
+            )}
+          </div>
           <select
+            aria-label="Período"
             value={days}
-            onChange={(e) => setDays(Number(e.target.value))}
-            className="text-[9px] sm:text-[10px] border border-gray-300 rounded-md px-1.5 py-0.5 sm:py-1 bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+            onChange={e => setDays(Number(e.target.value))}
+            className="rounded-md border border-gray-300 bg-white py-1.5 pl-2 pr-8 text-xs text-gray-700 focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
           >
             <option value={7}>7 dias</option>
             <option value={14}>14 dias</option>
             <option value={30}>30 dias</option>
           </select>
         </div>
-      </CardHeader>
-      <CardContent className="p-2 sm:p-4 pt-1 sm:pt-2">
-        <div className="h-36 sm:h-48">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-              <XAxis
-                dataKey="name"
-                tick={{ fontSize: 9 }}
-                tickLine={false}
-                axisLine={false}
-              />
-              <YAxis
-                allowDecimals={false}
-                tick={{ fontSize: 9 }}
-                tickLine={false}
-                axisLine={false}
-              />
-              <Tooltip
-                contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #e5e7eb' }}
-                labelStyle={{ fontWeight: 600 }}
-                formatter={(value: number) => [`${value} lead${value !== 1 ? 's' : ''}`, 'Novos']}
-              />
-              <Bar
-                dataKey="total"
-                fill="#3b82f6"
-                radius={[4, 4, 0, 0]}
-                maxBarSize={32}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
 
-        <div className="mt-1.5 sm:mt-3 pt-1.5 sm:pt-3 border-t border-gray-100 text-center">
-          <div className="text-lg sm:text-xl font-bold text-blue-600">{totalPeriod}</div>
-          <div className="text-[9px] sm:text-[10px] text-gray-500">
-            Leads nos últimos {days} dias
+        {erro ? (
+          <div className="flex flex-col items-center gap-3 py-4 text-center" role="alert">
+            <p className="text-sm text-gray-600">Não foi possível carregar os leads.</p>
+            <button type="button" className={ds.button('secondary')} onClick={aoTentar}>Tentar novamente</button>
           </div>
-        </div>
-      </CardContent>
-    </Card>
+        ) : carregando ? (
+          <div className="mt-2 h-24 animate-pulse rounded-lg bg-gray-100" role="status" aria-label="Carregando leads" />
+        ) : (
+          <div className="mt-2 h-24">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+                <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={12} />
+                <Tooltip
+                  contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e5e7eb' }}
+                  labelStyle={{ fontWeight: 600 }}
+                  formatter={(value: number) => [`${value} lead${value !== 1 ? 's' : ''}`, 'Novos']}
+                />
+                <Bar dataKey="total" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={32} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </div>
+    </section>
   )
 }

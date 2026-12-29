@@ -62,7 +62,6 @@ export { LeadCustomFieldsForm } from './leads/forms/LeadCustomFieldsForm'
 
 // Dashboard Components
 export { StatCard } from './dashboard/StatCard'
-export { DashboardStats } from './dashboard/DashboardStats'
 export { DashboardChart } from './dashboard/DashboardChart'
 export { DashboardAlerts } from './dashboard/DashboardAlerts'
 

@@ -22,15 +22,3 @@ export interface DashboardNotificationItem {
   href: string
   details?: NotificationDetailItem[]
 }
-
-export interface DashboardCentralData {
-  totalNotifications: number
-  criticalNotifications: number
-  pendingTasks: number
-  overdueTasks: number
-  tasksDueToday: number
-  newTasksToday: number
-  newLeadsToday: number
-  staleLeads: number
-  unreadConversations: number
-}

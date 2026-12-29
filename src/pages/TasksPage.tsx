@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { PlusIcon, ChevronDownIcon, FunnelIcon, CheckIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { BrandLoader } from '../components/ui/BrandLoader'
 import { MainLayout } from '../components/layout/MainLayout'
@@ -15,6 +16,7 @@ import { ds, statusColors } from '../utils/designSystem'
 import type { Task, TaskStatus } from '../types'
 import { getDueDateComparable, isOverdueLocal, formatDueDateTimePTBR } from '../utils/date'
 import type { TaskViewMode } from '../components/tasks/TaskViewModeSelector'
+import { situacaoDoPrazo } from '../utils/prazo'
 import { extractUniqueTags } from '../utils/tagUtils'
 import {
   ExclamationTriangleIcon,
@@ -69,9 +71,11 @@ export default function TasksPage() {
   const bulk = useBulkTaskActions()
 
   // Estados para filtros e visualização
+  // A Central abre esta página já filtrada (?status=)
+  const [searchParams] = useSearchParams()
   const [filters, setFilters] = useState<TasksFiltersType>({
     searchTerm: '',
-    statusFilter: 'all',
+    statusFilter: searchParams.get('status') || 'all',
     priorityFilter: 'all',
     sortBy: 'due_date',
     sortOrder: 'asc',
@@ -218,9 +222,9 @@ export default function TasksPage() {
 
       // Filtro por status (considerar atrasada virtualmente)
       if (filters.statusFilter !== 'all') {
-        const isOverdueVirtual = isOverdueLocal(task.due_date, task.due_time) && task.status !== 'concluida' && task.status !== 'cancelada'
-        const effectiveStatus = isOverdueVirtual ? 'atrasada' : task.status
-        if (effectiveStatus !== filters.statusFilter) {
+        const prazo = situacaoDoPrazo(task)
+        const effectiveStatus = prazo === 'atrasada' ? 'atrasada' : task.status
+        if (filters.statusFilter === 'vence_hoje' ? prazo !== 'vence_hoje' : effectiveStatus !== filters.statusFilter) {
           return false
         }
       }

@@ -67,7 +67,10 @@ export function ChatSidebar({
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedInstanceId, setSelectedInstanceId] = useState('')
   const [loading, setLoading] = useState(true)
-  const [conversationFilter, setConversationFilter] = useState<ConversationFilter>('all')
+  const [conversationFilter, setConversationFilter] = useState<ConversationFilter>(
+    // A Central abre o chat já filtrado (?filtro=nao-lidas&instancia=)
+    () => (new URLSearchParams(window.location.search).get('filtro') === 'nao-lidas' ? 'unread' : 'all')
+  )
   const [responsibleFilter, setResponsibleFilter] = useState<string | undefined>(undefined)
   const [empresaUsers, setEmpresaUsers] = useState<Array<{ uuid: string; full_name: string }>>([])
   const [loadingUsers, setLoadingUsers] = useState(false)
@@ -207,8 +210,9 @@ export function ChatSidebar({
 
         const filtered = filterInstances(instancesData, allowed)
 
-        let deepLinkInstanceId: string | null = null
-        const conversationId = new URLSearchParams(window.location.search).get('conversation')
+        const parametros = new URLSearchParams(window.location.search)
+        let deepLinkInstanceId = parametros.get('instancia')
+        const conversationId = parametros.get('conversation')
         if (conversationId) {
           try {
             const conversation = await getConversationById(conversationId)
