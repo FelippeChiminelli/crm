@@ -144,7 +144,6 @@ export function useDashboardLogic() {
     centralData,
     notifications,
     allLeads: visibleLeads,
-    pipelines,
     loading: leadsLoading || tasksLoading || pipelinesLoading || conversationsLoading,
     error: leadsError || tasksError || pipelinesError || conversationsError
   }

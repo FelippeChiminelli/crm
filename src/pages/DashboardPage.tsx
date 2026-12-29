@@ -3,7 +3,7 @@ import { useIsLojaVeiculo } from '../hooks/useIsLojaVeiculo'
 import { DashboardStats } from '../components'
 import { FunilComercialCard } from '../components/dashboard/FunilComercialCard'
 import { FunilMetaCard } from '../components/dashboard/FunilMetaCard'
-import { LeadMetricsPanel } from '../components/dashboard/LeadMetricsPanel'
+import { NewLeadsChart } from '../components/dashboard/NewLeadsChart'
 import { MainLayout } from '../components/layout/MainLayout'
 import { BrandLoader } from '../components/ui/BrandLoader'
 import { ds, statusColors } from '../utils/designSystem'
@@ -13,7 +13,7 @@ import {
 } from '@heroicons/react/24/outline'
 
 export default function DashboardPage() {
-  const { centralData, allLeads, pipelines, loading, error } = useDashboardLogic()
+  const { centralData, allLeads, loading, error } = useDashboardLogic()
   const isLojaVeiculo = useIsLojaVeiculo()
 
   if (error && !loading) {
@@ -58,7 +58,7 @@ export default function DashboardPage() {
                     <BellAlertIcon className="w-5 h-5 text-indigo-600" />
                     <h1 className="text-base sm:text-lg lg:text-xl font-bold text-gray-900">Central Geral</h1>
                   </div>
-                  <p className="text-[10px] sm:text-xs lg:text-sm text-gray-600 hidden sm:block">Resumo da operação e leads por etapa</p>
+                  <p className="text-[10px] sm:text-xs lg:text-sm text-gray-600 hidden sm:block">Resumo da operação</p>
                 </div>
               </div>
             </div>
@@ -81,7 +81,7 @@ export default function DashboardPage() {
                   <DashboardStats centralData={centralData} />
                 </div>
 
-                <LeadMetricsPanel leads={allLeads} pipelines={pipelines} />
+                <NewLeadsChart leads={allLeads} />
               </>
             )}
           </div>
