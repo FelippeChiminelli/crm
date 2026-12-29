@@ -120,12 +120,15 @@ function Etapa({ nome, feita, meta, volumes }: EtapaProps) {
   const presenca = volumes ? comparecimento(volumes) : null
   const necessario = meta && `${meta.origem === 'estimativa' ? '≈ ' : ''}${numero(meta.necessario)}`
   return (
-    <div className="min-w-0 flex-1 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 md:px-2 md:py-3 md:text-center">
+    <div className="min-w-0 flex-1 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 md:px-1 md:py-3 lg:px-3 md:text-center">
       {/* No celular, nome e número ficam na mesma linha para o funil caber na tela */}
       <div className="flex items-baseline justify-between gap-2 md:block">
         <p className="text-sm font-medium text-gray-600 md:text-xs">{nome}</p>
         {!feita ? (
-          <p className="text-xl font-bold text-gray-900 md:mt-0.5 md:text-2xl">{necessario ?? '—'}</p>
+          <p className="text-xl font-bold text-gray-900 md:mt-0.5 md:text-2xl">
+            {necessario && <span className="mr-1 text-xs font-normal text-gray-600 md:block md:mr-0">Meta</span>}
+            {necessario ?? '—'}
+          </p>
         ) : feita.situacao === 'ok' ? (
           <p className="text-xl font-bold text-gray-900 md:mt-0.5 md:text-2xl">{numero(feita.total)}</p>
         ) : (
@@ -159,21 +162,33 @@ function Progresso({ feita, meta, necessario }: { feita: EtapaFunil; meta: Etapa
   return (
     <>
       {medida && (
-        <div className="mt-1 h-1.5 md:mx-auto md:mt-1.5 md:max-w-[8rem] overflow-hidden rounded-full bg-gray-200">
+        <div className="mt-1 h-2 overflow-hidden rounded-full bg-gray-200 md:mt-2">
           <div
             className={`h-full rounded-full ${falta <= 0 ? 'bg-green-500' : 'bg-primary-500'}`}
             style={{ width: `${meta.necessario > 0 ? Math.min(100, (feita.total / meta.necessario) * 100) : 0}%` }}
           />
         </div>
       )}
-      <div className="mt-1 flex justify-between gap-2 text-xs md:block">
-        <p className="text-gray-600">Meta {necessario}</p>
+      <div className="mt-1.5 flex justify-between gap-2 md:flex-col md:items-center md:gap-0 lg:flex-row lg:items-stretch lg:justify-around">
+        <Destaque rotulo="Meta" valor={necessario} cor="text-gray-900" />
         {medida && (
-          <p className={falta <= 0 ? 'font-medium text-green-700' : 'text-gray-500'}>
-            {falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltam'} ${numero(falta)}` : 'Atingida'}
-          </p>
+          <Destaque
+            rotulo={falta < 0 ? 'Passou' : falta === 1 ? 'Falta' : 'Faltam'}
+            valor={numero(Math.abs(falta))}
+            cor={falta <= 0 ? 'text-green-700' : 'text-primary-700'}
+          />
         )}
       </div>
     </>
+  )
+}
+
+/** Rótulo ao lado do número em telas estreitas e em cima dele no computador. */
+function Destaque({ rotulo, valor, cor }: { rotulo: string; valor: string; cor: string }) {
+  return (
+    <p className="flex items-baseline gap-1 lg:flex-col lg:items-center lg:gap-0">
+      <span className="text-xs text-gray-600">{rotulo}</span>
+      <span className={`text-base font-bold md:text-sm lg:text-lg lg:leading-6 ${cor}`}>{valor}</span>
+    </p>
   )
 }
