@@ -17,6 +17,14 @@ export const DEFAULT_SCHEDULE_WINDOW: AutomationScheduleWindow = {
   timezone: 'America/Sao_Paulo',
 }
 
+/** Horário de atendimento sugerido para o prazo de primeiro contato. */
+export const DEFAULT_BUSINESS_HOURS: AutomationScheduleWindow = {
+  start: '09:00',
+  end: '18:00',
+  days: [1, 2, 3, 4, 5, 6],
+  timezone: 'America/Sao_Paulo',
+}
+
 /** Sem janela é válido (roda a qualquer hora); com janela exige início < fim e ao menos um dia. */
 export function isScheduleWindowValid(schedule?: AutomationScheduleWindow): boolean {
   if (!schedule) return true

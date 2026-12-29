@@ -6,11 +6,13 @@ interface ScheduleWindowConditionProps {
   value?: AutomationScheduleWindow
   onChange: (window: AutomationScheduleWindow | undefined) => void
   accent?: ConditionAccent
+  /** Janela obrigatória: esconde a opção de desligar e usa estes textos. */
+  required?: { title: string; help: string }
 }
 
 /** Restringe em quais dias e horários uma automação de tempo pode executar. */
-export function ScheduleWindowCondition({ value, onChange, accent = 'amber' }: ScheduleWindowConditionProps) {
-  const enabled = !!value
+export function ScheduleWindowCondition({ value, onChange, accent = 'amber', required }: ScheduleWindowConditionProps) {
+  const enabled = !!value || !!required
   const schedule = value || DEFAULT_SCHEDULE_WINDOW
   const update = (patch: Partial<AutomationScheduleWindow>) => onChange({ ...schedule, ...patch })
 
@@ -23,17 +25,26 @@ export function ScheduleWindowCondition({ value, onChange, accent = 'amber' }: S
 
   return (
     <div className="md:col-span-4">
-      <label className="flex items-center gap-2 text-sm text-gray-700">
-        <input
-          type="checkbox"
-          checked={enabled}
-          onChange={e => onChange(e.target.checked ? { ...DEFAULT_SCHEDULE_WINDOW } : undefined)}
-        />
-        Restringir horário de execução
-      </label>
-      <p className="text-xs text-gray-500 mt-1">
-        Fora da janela a automação não executa. Leads que atingirem o tempo nesse período disparam quando a janela abrir.
-      </p>
+      {required ? (
+        <>
+          <p className="text-sm text-gray-700">{required.title}</p>
+          <p className="text-xs text-gray-500 mt-1">{required.help}</p>
+        </>
+      ) : (
+        <>
+          <label className="flex items-center gap-2 text-sm text-gray-700">
+            <input
+              type="checkbox"
+              checked={enabled}
+              onChange={e => onChange(e.target.checked ? { ...DEFAULT_SCHEDULE_WINDOW } : undefined)}
+            />
+            Restringir horário de execução
+          </label>
+          <p className="text-xs text-gray-500 mt-1">
+            Fora da janela a automação não executa. Leads que atingirem o tempo nesse período disparam quando a janela abrir.
+          </p>
+        </>
+      )}
 
       {enabled && (
         <div className="mt-3 grid grid-cols-1 md:grid-cols-4 gap-4">

@@ -93,10 +93,21 @@ export function getConditionIssues(form: CreateAutomationRuleData): string[] {
   if (form.event_type === 'lead_idle_in_stage' && !isScheduleWindowValid(form.condition?.schedule_window)) {
     return ['Ajuste a janela de horário de execução']
   }
+  if (form.event_type === 'lead_not_contacted') {
+    const { wait_minutes: wait, max_swaps: swaps, schedule_window: schedule } = form.condition || {}
+    return [
+      ...(Number.isInteger(wait) && wait >= 5 && wait <= 1440 ? [] : ['Informe um prazo entre 5 e 1440 minutos']),
+      ...(Number.isInteger(swaps) && swaps >= 1 && swaps <= 10 ? [] : ['Informe de 1 a 10 trocas por lead']),
+      ...(schedule && isScheduleWindowValid(schedule) ? [] : ['Ajuste o horário de atendimento']),
+    ]
+  }
   return []
 }
 
-export function getActionsIssues(actions: Action[]): string[] {
+export function getActionsIssues(actions: Action[], eventType?: CreateAutomationRuleData['event_type']): string[] {
+  if (eventType === 'lead_not_contacted' && (actions.length !== 1 || actions[0].type !== 'assign_round_robin')) {
+    return ['Este gatilho usa somente a ação "Rodízio de vendedores", uma única vez']
+  }
   if (actions.length === 0) return ['Adicione pelo menos uma ação']
   return actions.flatMap((action, index) => getActionIssues(action).map(issue => `Ação ${index + 1}: ${issue}`))
 }

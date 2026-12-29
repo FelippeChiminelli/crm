@@ -3,6 +3,7 @@ import { StageChangedConditions } from './StageChangedConditions'
 import { SoldLostConditions } from './SoldLostConditions'
 import { ResponsibleAssignedConditions } from './ResponsibleAssignedConditions'
 import { IdleInStageConditions } from './IdleInStageConditions'
+import { NotContactedConditions } from './NotContactedConditions'
 import { CustomFieldDateConditions } from './CustomFieldDateConditions'
 import { TaskDueDateConditions } from './TaskDueDateConditions'
 import { ConversationCreatedConditions } from './ConversationCreatedConditions'
@@ -18,6 +19,7 @@ export function TriggerConditions() {
       <SoldLostConditions />
       <ResponsibleAssignedConditions />
       <IdleInStageConditions />
+      <NotContactedConditions />
       <CustomFieldDateConditions />
       <TaskDueDateConditions />
       <ConversationCreatedConditions />
