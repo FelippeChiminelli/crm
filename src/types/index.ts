@@ -835,7 +835,7 @@ export interface AutomationRule {
   name: string
   description?: string
   active: boolean
-  event_type: 'lead_stage_changed' | 'lead_created' | 'task_created' | 'task_moved' | 'task_due_date_reached' | 'lead_marked_sold' | 'lead_marked_lost' | 'lead_responsible_assigned' | 'conversation_created' | 'lead_idle_in_stage' | 'custom_field_date_reached' | 'booking_created'
+  event_type: 'lead_stage_changed' | 'lead_created' | 'task_created' | 'task_moved' | 'task_due_date_reached' | 'lead_marked_sold' | 'lead_marked_lost' | 'lead_responsible_assigned' | 'conversation_created' | 'lead_idle_in_stage' | 'custom_field_date_reached' | 'booking_created' | 'lead_not_contacted'
   // condition e action serão configuráveis e validadas na aplicação
   condition: Record<string, any>
   action?: Record<string, any> // legado (ação única)
@@ -863,7 +863,7 @@ export type AutomationRunStatus = 'success' | 'skipped' | 'error'
 export type AutomationRunTargetType = 'lead' | 'task' | 'conversation' | 'booking'
 
 /**
- * Janela em que uma automação de tempo (lead_idle_in_stage) pode executar.
+ * Janela em que uma automação de tempo (lead_idle_in_stage, lead_not_contacted) pode executar.
  * `days` segue Date.getDay() (0 = domingo); horários em HH:MM no `timezone`.
  */
 export interface AutomationScheduleWindow {

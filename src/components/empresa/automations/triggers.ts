@@ -7,12 +7,14 @@ import {
   ChatBubbleLeftRightIcon,
   ClipboardDocumentListIcon,
   ClockIcon,
+  PhoneXMarkIcon,
   TrophyIcon,
   UserCircleIcon,
   UserPlusIcon,
   XCircleIcon,
 } from '@heroicons/react/24/outline'
 import type { AutomationRule } from '../../../types'
+import { DEFAULT_BUSINESS_HOURS } from './conditions/scheduleWindow'
 
 export type TriggerType = AutomationRule['event_type']
 export type TriggerGroup = 'leads' | 'time' | 'tasks' | 'service'
@@ -100,6 +102,16 @@ export const TRIGGERS: TriggerDefinition[] = [
     group: 'time',
     icon: ClockIcon,
     defaultCondition: () => ({ idle_time_value: 24, idle_time_unit: 'hours', is_recurring: false }),
+  },
+  {
+    value: 'lead_not_contacted',
+    label: 'Vendedor não iniciou a conversa',
+    sentence: 'o vendedor não iniciar a conversa no prazo',
+    description: 'Quando o rodízio entrega um lead e o vendedor não fala com o cliente a tempo.',
+    defaultConditionText: 'Configuração de prazo pendente',
+    group: 'time',
+    icon: PhoneXMarkIcon,
+    defaultCondition: () => ({ wait_minutes: 60, max_swaps: 1, schedule_window: { ...DEFAULT_BUSINESS_HOURS } }),
   },
   {
     value: 'task_due_date_reached',
