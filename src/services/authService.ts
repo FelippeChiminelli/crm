@@ -280,10 +280,11 @@ export async function createProfile(profileData: CreateProfileData) {
   }
 }
 
-// Logout
+// Logout: encerra só a sessão deste aparelho. O padrão do Supabase ('global') encerra
+// todas as do usuário, inclusive a conexão dos assistentes de IA (MCP).
 export async function logout() {
   try {
-    const result = await supabase.auth.signOut()
+    const result = await supabase.auth.signOut({ scope: 'local' })
     
     if (result.error) {
       throw new Error('Erro ao fazer logout')

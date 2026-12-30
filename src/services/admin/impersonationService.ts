@@ -155,19 +155,20 @@ export async function enterImpersonation(empresa: {
  * Sai da impersonacao: restaura a sessao original do parceiro.
  *
  * Se a restauracao falhar (ex.: refresh token expirado), faz signOut como
- * fallback seguro para nao deixar o parceiro preso na empresa.
+ * fallback seguro para nao deixar o parceiro preso na empresa. Escopo 'local': a
+ * sessao ativa e a do cliente, e as outras sessoes dele nao podem cair junto.
  */
 export async function exitImpersonation(): Promise<void> {
   const meta = readMeta()
   clearMeta()
 
   if (!meta?.original?.access_token || !meta?.original?.refresh_token) {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
     return
   }
 
   const restored = await swapSession(meta.original)
   if (!restored) {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
   }
 }
