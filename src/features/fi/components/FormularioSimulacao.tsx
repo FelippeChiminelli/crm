@@ -5,7 +5,10 @@ import { useToastContext } from '../../../contexts/ToastContext'
 import { useAuthContext } from '../../../contexts/AuthContext'
 import { solicitarSimulacoes } from '../services/fiService'
 import type { FiBanco, FiCredencial, Negociacao } from '../types'
+import { useAgente } from '../hooks/useAgente'
+import { agenteDesconectado } from '../utils/avisoAgente'
 import { mascararCpf, mascararPlaca, mascararTelefone } from '../utils/formatacao'
+import { ModalAgenteDesconectado } from './agente/ModalAgenteDesconectado'
 import { CampoEntrada } from './CampoEntrada'
 import { CampoMoeda } from './CampoMoeda'
 import { CamposCarbank } from './CamposCarbank'
@@ -37,7 +40,11 @@ const DICAS = [
 
 export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, credencialDo, onSolicitada }: FormularioSimulacaoProps) {
   const { showError } = useToastContext()
-  const empresaId = useAuthContext().profile?.empresa_id
+  const { user, profile } = useAuthContext()
+  const empresaId = profile?.empresa_id
+  const { consultar } = useAgente(user?.id)
+  const [avisoAgente, setAvisoAgente] = useState(false)
+  const [consultandoAgente, setConsultandoAgente] = useState(false)
   const [estoqueAberto, setEstoqueAberto] = useState(false)
   const n = negociacaoInicial
   const [lead, setLead] = useState<LeadEscolhido | null>(leadInicial)
@@ -68,11 +75,34 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
     if (escolhido?.email) setCarbank((atual) => ({ ...atual, email: escolhido.email! }))
   }
 
-  const enviar = async () => {
+  const problemaDoFormulario = () => {
     const celular = telefone.replace(/\D/g, '')
-    const problema = lead
+    return lead
       ? validar(cpf, nascimento, placa, valor, entrada, escolhidos, celular) || (comCarbank ? validarCarbank(carbank, celular) : null)
       : 'Escolha o lead.'
+  }
+
+  const pedirSimulacao = async () => {
+    const problema = problemaDoFormulario()
+    if (problema) return showError('Confira os dados', problema)
+    setConsultandoAgente(true)
+    try {
+      if (agenteDesconectado(await consultar())) {
+        setAvisoAgente(true)
+        return
+      }
+    } catch (err) {
+      showError('Não foi possível verificar a conexão', err instanceof Error ? err.message : '')
+      return
+    } finally {
+      setConsultandoAgente(false)
+    }
+    await enviar()
+  }
+
+  const enviar = async () => {
+    const celular = telefone.replace(/\D/g, '')
+    const problema = problemaDoFormulario()
     if (problema) return showError('Confira os dados', problema)
     const negociacao: Negociacao = {
       cpf: cpf.replace(/\D/g, ''),
@@ -189,12 +219,12 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
           <SeletorBancos bancos={bancos} credencialDo={credencialDo} escolhidos={escolhidos} onChange={setEscolhidos} className="grid grid-cols-1 gap-2 sm:grid-cols-2" />
         </Bloco>
         <button
-          onClick={enviar}
-          disabled={enviando}
+          onClick={pedirSimulacao}
+          disabled={enviando || consultandoAgente}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 py-3 text-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-60"
         >
           <PlayIcon className="h-5 w-5" />
-          {enviando ? 'Enviando...' : textoBotao(escolhidos.length)}
+          {enviando ? 'Enviando...' : consultandoAgente ? 'Verificando conexão...' : textoBotao(escolhidos.length)}
         </button>
         <Dicas itens={DICAS} />
       </div>
@@ -211,6 +241,15 @@ export function FormularioSimulacao({ leadInicial, negociacaoInicial, bancos, cr
           }}
         />
       )}
+
+      <ModalAgenteDesconectado
+        aberto={avisoAgente}
+        onCancelar={() => setAvisoAgente(false)}
+        onContinuar={() => {
+          setAvisoAgente(false)
+          void enviar()
+        }}
+      />
     </div>
   )
 }

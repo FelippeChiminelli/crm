@@ -35,7 +35,7 @@ export const ORIENTACAO_ERRO: Record<TipoErro, { titulo: string; orientacao?: st
     somenteTitulo: true
   },
   computador: {
-    titulo: 'Instabilidade na conexão da loja: o computador da loja não está conectado ao Aucta Agente. Confira se ele está ligado e com internet e simule de novo.',
+    titulo: 'Computador desconectado: o computador da loja não está conectado ao Aucta Agente. Confira se ele está ligado e com internet e simule de novo.',
     somenteTitulo: true
   },
   fora_do_horario: {

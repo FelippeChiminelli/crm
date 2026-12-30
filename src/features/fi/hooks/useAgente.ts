@@ -18,6 +18,10 @@ export function useAgente(profileId: string | undefined) {
     dispositivo: query.data ?? null,
     estado: estadoDoAgente(query.data),
     loading: query.isLoading,
-    recarregar: () => queryClient.invalidateQueries({ queryKey: chave(profileId ?? '') })
+    recarregar: () => queryClient.invalidateQueries({ queryKey: chave(profileId ?? '') }),
+    consultar: async () => {
+      const resultado = await query.refetch()
+      return estadoDoAgente(resultado.data)
+    }
   }
 }

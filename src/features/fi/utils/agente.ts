@@ -13,6 +13,8 @@ export interface FiDispositivo {
 
 export type EstadoAgente = 'conectado' | 'desligado' | 'nao_instalado'
 
+export { agenteDesconectado, TEXTO_MODAL_AGENTE_DESCONECTADO } from './avisoAgente'
+
 // O agente manda sinal a cada minuto; três minutos sem sinal = computador desligado ou agente fechado.
 const LIMITE_SEM_SINAL_MS = 3 * 60 * 1000
 
